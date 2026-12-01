@@ -80,8 +80,10 @@ janeiro, e o ano corrente ficam de fora: somariam menos meses):
 ```{r suape-especies}
 especies <- c("Granel líquido", "Granel sólido", "Carga conteinerizada (peso bruto)", "Carga geral solta")
 d <- condepe_series("porto_suape_carga", paste("Porto de Suape -", especies))
-meses <- tapply(d$mes, d$ano, function(m) length(unique(m)))
-d <- d[d$ano %in% as.integer(names(meses)[meses == 12]), ]
+# 12 meses em cada espécie, não só na soma delas
+meses <- tapply(d$mes, list(d$ano, d$indicador_base), function(m) length(unique(m)))
+completos <- rownames(meses)[apply(meses, 1, function(m) all(!is.na(m) & m == 12))]
+d <- d[d$ano %in% as.integer(completos), ]
 anual <- aggregate(valor ~ ano + indicador_base, data = d, FUN = sum)
 anual$especie <- sub("Porto de Suape - ", "", anual$indicador_base)
 ggplot(anual, aes(factor(ano), valor / 1e6, fill = especie)) +

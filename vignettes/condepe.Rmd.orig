@@ -179,5 +179,12 @@ colunas documentadas: o script degrada em vez de quebrar.
 
 ## Citação e licença
 
-Os dados são publicados sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br):
-cite a Condepe/Fidem e a versão (`attr(condepe_catalog(), "citation")`).
+Os números são das fontes originais (IBGE, Ministério da Saúde, INEP…),
+indicadas em toda linha, e seguem os termos de uso de quem os publicou. A
+organização feita pela Condepe/Fidem (padronização, estrutura, catálogo e
+metadados) é publicada sob
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+
+Cite a fonte original e o Observatório como organizador, com a versão dos
+dados que você usou: `condepe_cite(dados)` monta a citação a partir do
+próprio resultado, sem supor que ele seja da versão corrente do catálogo.

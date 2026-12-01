@@ -20,7 +20,9 @@ quando \code{level} não é \code{"municipio"}).}
 (por exemplo, \code{source = "ibge"} ou \code{noronha = FALSE}).}
 }
 \value{
-Um objeto \code{sf}.
+Um objeto \code{sf}. \code{attr(x, "version")} e \code{attr(x, "citation")}
+continuam sendo os dos dados, de modo que \code{\link[=condepe_cite]{condepe_cite()}} cita a versão
+certa; a edição da malha fica em \code{attr(x, "geometry_version")}.
 }
 \description{
 Recebe qualquer resultado do pacote que tenha \code{cd_municipio_ibge}

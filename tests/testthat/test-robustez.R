@@ -21,8 +21,7 @@ test_that("versão superada registrada é apagada; a limpeza total fica no regis
   dir <- condepe_cache_dir()
   dir.create(file.path(dir, "relatorio"), recursive = TRUE)
   writeLines("x", file.path(dir, "relatorio", "notas.txt"))
-  condepe_cache_register("2026-10-01_000000")
-  dir.create(file.path(dir, "2026-10-01_000000"))
+  condepe_cache_register("2026-10-01_000000")  # cria e registra a pasta
   httr2::local_mocked_responses(servidor())
   condepe_data("sidra_populacao_estimada")
   expect_false(dir.exists(file.path(dir, "2026-10-01_000000")))
@@ -52,7 +51,12 @@ test_that("cache da 0.1.1 (sem registro) é reaproveitado sem novo download", {
   n <- chamadas$n
   expect_equal(nrow(condepe_data("sidra_populacao_estimada")), 4L)
   expect_equal(chamadas$n, n)
-  expect_true("2026-11-05_171049" %in% condepe_cache_registry())
+  # numa pasta escolhida pelo usuário, a pasta que já existia não vira do
+  # pacote: é usada, mas não registrada; o catálogo, que o pacote regrava, sim
+  expect_equal(condepe_cache_registry(), "catalogo.json")
+  condepe_cache_clear()
+  expect_false(file.exists(file.path(condepe_cache_dir(), "catalogo.json")))
+  expect_true(dir.exists(file.path(condepe_cache_dir(), "2026-11-05_171049")))
 })
 
 test_that("catalogo.json corrompido é descartado e baixado de novo", {
@@ -122,6 +126,7 @@ test_that("condepe_layer confere o id e recusa referência sem geometria sem bai
 })
 
 test_that("as referências podem ser listadas e as tabelas sem geometria, lidas", {
+  skip_if_not_installed("sf")  # o fixture das camadas é montado com o sf
   local_cache()
   httr2::local_mocked_responses(servidor(rodovias = rodovias_teste()))
   refs <- condepe_references()
@@ -186,9 +191,19 @@ test_that("sem rede e sem malha em cache: aviso e NULL", {
 test_that("a malha do IBGE só entra no cache se trouxer os 185 municípios", {
   expect_error(condepe_check_ibge_mesh(charToRaw("<html>erro</html>")), class = "condepe_error_integrity")
   expect_error(condepe_check_ibge_mesh(geojson_teste()), class = "condepe_error_integrity")
-  feicoes <- lapply(sprintf("26%05d", 1:185), function(cod) list(type = "Feature", properties = list(codarea = cod)))
-  ok <- charToRaw(jsonlite::toJSON(list(type = "FeatureCollection", features = feicoes), auto_unbox = TRUE))
-  expect_true(condepe_check_ibge_mesh(ok))
+  colecao <- function(cods, geometria = TRUE) {
+    quadrado <- list(type = "Polygon", coordinates = list(list(c(0, 0), c(1, 0), c(1, 1), c(0, 0))))
+    feicoes <- lapply(cods, function(cod) {
+      list(type = "Feature", properties = list(codarea = cod), geometry = if (geometria) quadrado)
+    })
+    charToRaw(jsonlite::toJSON(list(type = "FeatureCollection", features = feicoes), auto_unbox = TRUE, null = "null"))
+  }
+  cods <- condepe_regions(offline = TRUE)$cd_municipio_ibge
+  expect_true(condepe_check_ibge_mesh(colecao(cods)))
+  # 185 códigos inventados, ou os certos sem geometria, não passam
+  expect_error(condepe_check_ibge_mesh(colecao(sprintf("26%05d", 1:185))), class = "condepe_error_integrity")
+  expect_error(condepe_check_ibge_mesh(colecao(cods, geometria = FALSE)), class = "condepe_error_integrity")
+  expect_error(condepe_check_ibge_mesh(colecao(cods[-1])), class = "condepe_error_integrity")
 })
 
 test_that("refresh chega à tabela de regiões na dissolução", {

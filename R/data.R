@@ -40,6 +40,7 @@ condepe_empty_data <- function() {
 #' attr(cat, "version")
 #' @export
 condepe_catalog <- function(refresh = FALSE) {
+  condepe_check_flag(refresh)
   cat <- condepe_catalog_json(refresh = refresh)
   if (is.null(cat)) {
     return(tibble::tibble(
@@ -139,6 +140,7 @@ condepe_data <- function(source, refresh = FALSE) {
   if (!rlang::is_string(source)) {
     cli::cli_abort("{.arg source} must be a single string.", call = NULL)
   }
+  condepe_check_flag(refresh)
   cat <- condepe_catalog_json(refresh = refresh)
   if (is.null(cat)) {
     return(condepe_empty_data())
@@ -292,8 +294,11 @@ condepe_check_code <- function(code) {
   if (is.null(code)) {
     return(NULL)
   }
-  texto <- if (is.numeric(code)) format(code, scientific = FALSE, trim = TRUE) else as.character(code)
-  ruim <- length(code) == 0L || !(is.numeric(code) || is.character(code)) ||
+  # Número: só inteiro exato, e convertido sem depender de options(digits)
+  # (com 7 dígitos significativos, 2611606.1 seria impresso como 2611606).
+  inteiro <- is.numeric(code) && !anyNA(code) && all(is.finite(code)) && all(code == trunc(code))
+  texto <- if (inteiro) sprintf("%.0f", code) else as.character(code)
+  ruim <- length(code) == 0L || !(inteiro || is.character(code)) ||
     anyNA(code) || !all(grepl("^([0-9]{7}|[0-9]{2})$", texto))
   if (ruim) {
     cli::cli_abort(
@@ -316,7 +321,7 @@ condepe_check_years <- function(years) {
     return(NULL)
   }
   ruim <- !is.numeric(years) || length(years) == 0L || anyNA(years) ||
-    any(years != trunc(years))
+    !all(is.finite(years)) || any(years != trunc(years)) || any(abs(years) > 9999)
   if (ruim) {
     cli::cli_abort(
       c(

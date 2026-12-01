@@ -16,7 +16,8 @@ condepe_reference(id, refresh = FALSE)
 }
 \value{
 \code{condepe_references()}: um tibble com \code{id}, \code{descricao},
-\code{fonte_original}, \code{linhas}, \code{unidade}, \code{geometria} (se há geometria) e
+\code{fonte_original}, \code{linhas}, \code{unidade}, \code{geometria} (se há geometria;
+\code{NA} quando o catálogo não descreve as colunas da referência) e
 \code{formatos} (os formatos publicados, separados por vírgula). Zero linhas,
 com aviso, se o Observatório não responder.
 

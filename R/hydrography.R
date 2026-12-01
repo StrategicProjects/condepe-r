@@ -61,7 +61,15 @@ condepe_geo_reference <- function(id, refresh = FALSE, rotulo = id,
     }
     return(NULL)
   }
-  if (!condepe_ref_has_geometry(ref[[1]])) {
+  if (!condepe_ref_has_parquet(ref[[1]])) {
+    cli::cli_warn(
+      paste0("O cat\u00e1logo n\u00e3o traz o arquivo Parquet de ", rotulo, "; devolvendo {.code NULL}."),
+      class = "condepe_warning_format", .envir = environment()
+    )
+    return(NULL)
+  }
+  # `NA` (catálogo sem a lista de colunas) segue adiante: o arquivo decide.
+  if (isFALSE(condepe_ref_has_geometry(ref[[1]]))) {
     cli::cli_abort(
       c(
         "{.val {id}} \u00e9 uma tabela de refer\u00eancia sem geometria.",

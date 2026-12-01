@@ -56,7 +56,8 @@ condepe_check_id <- function(id, arg = "id") {
 #'
 #' @param refresh Se `TRUE`, ignora o cache e consulta o servidor.
 #' @returns `condepe_references()`: um tibble com `id`, `descricao`,
-#'   `fonte_original`, `linhas`, `unidade`, `geometria` (se há geometria) e
+#'   `fonte_original`, `linhas`, `unidade`, `geometria` (se há geometria;
+#'   `NA` quando o catálogo não descreve as colunas da referência) e
 #'   `formatos` (os formatos publicados, separados por vírgula). Zero linhas,
 #'   com aviso, se o Observatório não responder.
 #'
@@ -68,6 +69,7 @@ condepe_check_id <- function(id, arg = "id") {
 #' condepe_reference("cbo2002")
 #' @export
 condepe_references <- function(refresh = FALSE) {
+  condepe_check_flag(refresh)
   cat <- condepe_catalog_json(refresh = refresh)
   refs <- if (is.null(cat)) list() else cat$referencias
   txt <- function(nome) {
@@ -98,6 +100,13 @@ condepe_reference <- function(id, refresh = FALSE) {
     return(NULL)
   }
   ref <- condepe_find_reference(cat, id)
+  if (!condepe_ref_has_parquet(ref)) {
+    cli::cli_warn(
+      "A refer\u00eancia {.val {id}} n\u00e3o tem arquivo Parquet no cat\u00e1logo; devolvendo {.code NULL}.",
+      class = "condepe_warning_format"
+    )
+    return(NULL)
+  }
   local <- condepe_reference_file(ref, cat$versao, refresh = refresh)
   if (is.null(local)) {
     return(NULL)
@@ -114,10 +123,16 @@ condepe_reference <- function(id, refresh = FALSE) {
 
 #' A referência tem geometria? (coluna `geom` declarada ou GeoJSON publicado)
 #' @noRd
+#' @returns `TRUE`, `FALSE` ou `NA` quando o catálogo não descreve as colunas
+#'   da referência: aí só o próprio arquivo diz.
+#' @noRd
 condepe_ref_has_geometry <- function(ref) {
   colunas <- vapply(ref$colunas, function(c) as.character(condepe_or_na(c$nome)), character(1))
   formatos <- vapply(ref$arquivos, function(a) as.character(condepe_or_na(a$formato)), character(1))
-  "geom" %in% colunas || "geojson" %in% formatos
+  if ("geom" %in% colunas || "geojson" %in% formatos) {
+    return(TRUE)
+  }
+  if (length(colunas) == 0L) NA else FALSE
 }
 
 #' A entrada de uma referência no catálogo, ou erro com as que existem
@@ -134,6 +149,11 @@ condepe_find_reference <- function(cat, id) {
     )
   }
   cat$referencias[[match(id, ids)]]
+}
+
+#' @noRd
+condepe_ref_has_parquet <- function(ref) {
+  any(vapply(ref$arquivos, function(a) identical(a$formato, "parquet"), logical(1)))
 }
 
 #' O Parquet de uma referência, conferido e em cache; `NULL` sem rede

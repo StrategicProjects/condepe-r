@@ -41,6 +41,37 @@ Correções de robustez pedidas nas issues #1 a #6.
   polígonos da malha e o s2. `condepe_geometry(level, refresh = TRUE)` passa a
   atualizar também a tabela de regiões.
 
+Depois de uma revisão de código da própria 0.1.2, antes de qualquer release:
+
+* O registro do cache ficou mais estrito. Uma pasta que já existia com nome de
+  versão ou `malha` não passa a ser do pacote (ele a usa, mas nunca a apaga);
+  na pasta padrão só são adotados o catálogo, a malha e as pastas com nome de
+  versão. Os itens são apagados pelo nome literal (`unlink()` expande curingas,
+  e um `*` no registro apagava a pasta inteira), e nomes com `*`, `?` ou `[`
+  são recusados. O que não pôde ser apagado continua registrado e é avisado.
+* A limpeza automática só apaga versões **anteriores** à corrente: uma sessão
+  ainda no catálogo antigo não apaga a versão nova que outra acabou de baixar.
+* Um link dentro do cache apontando para fora é recusado
+  (`condepe_error_integrity`). A escrita não tem mais o recurso de copiar por
+  cima do destino, que deixava o arquivo pela metade para quem o lesse.
+* Catálogo e manifesto com estrutura inválida (`fontes` que não são objetos,
+  manifesto sem a edição em GeoJSON) são recusados e não substituem a cópia
+  válida do cache.
+* Um arquivo que saiu de `atual/` numa publicação posterior é lido da árvore
+  imutável da versão, em vez de dar "sem rede".
+* O manifesto novo da malha só substitui o do cache depois de a malha da
+  edição nova estar baixada e conferida; se ela não baixa, vale a anterior.
+* `condepe_add_geometry()` preserva `version` e `citation` dos dados (a edição
+  da malha vai em `geometry_version`): antes, `condepe_cite()` do resultado
+  citava a edição da malha como versão dos dados.
+* `code = 2611606.1` deixa de ser lido como 2611606, e `years = Inf` dá erro.
+* A malha do IBGE é conferida contra os 185 códigos da tabela embutida e
+  precisa ter geometria; um arquivo truncado no cache é baixado de novo.
+* Referência sem a lista de colunas no catálogo volta a ser lida por
+  `condepe_layer()` (o arquivo decide se há geometria); referência sem Parquet
+  avisa em vez de devolver `NULL` em silêncio.
+* `refresh`, `offline`, `noronha` e `all` precisam ser `TRUE` ou `FALSE`.
+
 # condepe 0.1.1
 
 * `condepe_geometry()` passa a ler a edição padronizada da Malha Municipal

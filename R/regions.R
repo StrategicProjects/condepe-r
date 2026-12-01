@@ -47,6 +47,8 @@ condepe_levels <- c(
 #' @export
 condepe_regions <- function(level = NULL, refresh = FALSE, offline = FALSE) {
   if (!is.null(level)) level <- rlang::arg_match(level, names(condepe_levels))
+  condepe_check_flag(refresh)
+  condepe_check_flag(offline)
   r <- if (isTRUE(offline)) NULL else condepe_regions_published(refresh = refresh)
   if (is.null(r)) {
     if (!isTRUE(offline)) {

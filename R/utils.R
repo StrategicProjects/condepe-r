@@ -20,3 +20,15 @@ condepe_inform <- function(..., .envir = parent.frame()) {
 condepe_or_na <- function(x, na = NA) {
   if (is.null(x)) na else x
 }
+
+#' Um argumento liga/desliga: `TRUE` ou `FALSE`, nada mais
+#'
+#' Com `isTRUE()` sozinho, `noronha = NA` tirava Noronha e `refresh = "TRUE"`
+#' não atualizava, sem erro.
+#' @noRd
+condepe_check_flag <- function(x, arg = rlang::caller_arg(x)) {
+  if (!rlang::is_bool(x)) {
+    cli::cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.", call = NULL)
+  }
+  invisible(x)
+}
