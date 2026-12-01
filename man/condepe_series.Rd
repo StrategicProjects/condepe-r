@@ -14,20 +14,34 @@ condepe_series(source, indicator, code = NULL, years = NULL, refresh = FALSE)
 listados por \code{\link[=condepe_indicators]{condepe_indicators()}}.}
 
 \item{code}{Códigos IBGE: 7 dígitos para municípios, \code{"26"} para o
-Estado. \code{NULL} mantém todas as localidades.}
+Estado. \code{NULL} mantém todas as localidades. Veja "Códigos especiais".}
 
-\item{years}{Anos a manter; \code{NULL} mantém todos.}
+\item{years}{Anos a manter, em números inteiros; \code{NULL} mantém todos.}
 
 \item{refresh}{Se \code{TRUE}, baixa de novo mesmo que haja cópia conferida
 em cache.}
 }
 \value{
 Um tibble no formato longo de \code{\link[=condepe_data]{condepe_data()}}, ordenado por
-localidade, ano e mês.
+localidade, ano e mês. Filtro válido que não encontra observação devolve
+zero linhas com um aviso (classe \code{condepe_warning_empty}); argumento
+malformado (código com 6 dígitos, ano fracionário, indicador vazio) dá
+erro.
 }
 \description{
 Filtra uma fonte por indicador e, se pedido, por localidade e ano.
 }
+\section{Códigos especiais}{
+
+Além dos 185 códigos de município (7 dígitos) e de \code{"26"} (Pernambuco), a
+coluna \code{cd_municipio_ibge} traz, em \code{bcb_conjuntura}, o código \code{"2600000"}:
+não é um município, é o \strong{Brasil} como indicador nacional de referência
+(IPCA, Selic, câmbio, IBC-Br). Quem seleciona as linhas de Pernambuco com
+\code{startsWith(cd_municipio_ibge, "26")} leva essas linhas junto; para o
+Estado use \code{code = "26"} e, para os municípios, os códigos de
+\code{\link[=condepe_localities]{condepe_localities()}}.
+}
+
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # População do Recife (IBGE 2611606) desde 2020

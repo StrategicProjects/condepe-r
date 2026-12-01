@@ -64,6 +64,10 @@ reference:
   - condepe_roads
   - condepe_hydrography
   - condepe_layer
+- title: Tabelas de referência
+  desc: Camadas e tabelas de apoio (ocupações, dicionários da RAIS) publicadas com os dados.
+  contents:
+  - condepe_references
 - title: Cache e opções
   contents:
   - condepe_cache_dir

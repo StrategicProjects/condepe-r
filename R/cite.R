@@ -14,7 +14,21 @@
 #'   no catálogo;
 #' * nada: a citação do acervo inteiro.
 #'
+#' @section Versão citada:
+#' Num data frame, a versão é a de `attr(x, "version")`, gravada por
+#' [condepe_data()] e [condepe_series()]. A função **não** supõe que dados sem
+#' esse atributo sejam da versão corrente do catálogo: se o atributo se perdeu
+#' (ao gravar em CSV e ler de novo, por exemplo), a citação sai com "versão
+#' não registrada", com um aviso, a menos que você informe `version`.
+#'
+#' O atributo também não acompanha a junção de tabelas: `rbind()` e
+#' `dplyr::bind_rows()` ficam só com o da primeira. Ao juntar dados baixados
+#' em versões diferentes, passe todas em `version`
+#' (`version = c("2026-11-21_...", "2026-11-28_...")`).
+#'
 #' @param x Um data frame do pacote, identificadores de fonte ou nada.
+#' @param version Versão (ou versões) do catálogo a citar quando `x` é um data
+#'   frame. `NULL` (padrão) usa `attr(x, "version")`.
 #' @returns Um vetor de texto (classe `condepe_citation`, impresso uma citação
 #'   por parágrafo), uma citação por fonte com o `id_fonte` como nome, ou a
 #'   citação do acervo. `as.character()`, `paste()` e `writeLines()` usam o
@@ -25,7 +39,11 @@
 #' condepe_cite("datasus_sinasc")
 #' condepe_cite()
 #' @export
-condepe_cite <- function(x = NULL) {
+condepe_cite <- function(x = NULL, version = NULL) {
+  vazio <- structure(character(), class = c("condepe_citation", "character"))
+  if (!is.null(version) && (!is.character(version) || length(version) == 0L || anyNA(version) || !all(nzchar(version)))) {
+    cli::cli_abort("{.arg version} precisa ser um ou mais textos n\u00e3o vazios.", call = NULL)
+  }
   if (is.null(x)) {
     cat <- condepe_catalog_json()
     if (is.null(cat)) {
@@ -41,16 +59,35 @@ condepe_cite <- function(x = NULL) {
       )
     }
     if (nrow(x) == 0L) {
-      return(structure(character(), class = c("condepe_citation", "character")))
+      return(vazio)
     }
     pares <- unique(as.data.frame(x)[, c("id_fonte", "fonte_original")])
-    versao <- attr(x, "version")
+    pares[] <- lapply(pares, as.character)
+    if (anyNA(pares) || !all(nzchar(unlist(pares)))) {
+      cli::cli_abort(
+        c(
+          "{.arg x} tem linhas sem {.field id_fonte} ou {.field fonte_original}.",
+          "i" = "Sem a fonte n\u00e3o h\u00e1 o que citar; confira a jun\u00e7\u00e3o que gerou esses {.code NA}."
+        ),
+        call = NULL
+      )
+    }
+    versao <- if (is.null(version)) attr(x, "version") else version
     if (is.null(versao)) {
-      cat <- condepe_catalog_json()
-      versao <- cat$versao
+      # Nunca a versão corrente do catálogo: os dados podem ser de outra.
+      cli::cli_warn(
+        c(
+          "!" = "{.arg x} n\u00e3o traz a vers\u00e3o do cat\u00e1logo ({.code attr(x, \"version\")}).",
+          "i" = "A cita\u00e7\u00e3o sai sem ela; informe-a em {.arg version}."
+        ),
+        class = "condepe_warning_version"
+      )
     }
     entradas <- lapply(seq_len(nrow(pares)), function(i) as.list(pares[i, ]))
   } else if (is.character(x)) {
+    if (length(x) == 0L) {
+      return(vazio)
+    }
     cat <- condepe_catalog_json()
     if (is.null(cat)) {
       return(NULL)
@@ -74,7 +111,7 @@ condepe_cite <- function(x = NULL) {
       call = NULL
     )
   }
-  out <- vapply(entradas, condepe_source_citation, character(1), version = if (is.null(versao)) "?" else versao)
+  out <- vapply(entradas, condepe_source_citation, character(1), version = versao)
   names(out) <- vapply(entradas, function(e) e$id_fonte, character(1))
   structure(out, class = c("condepe_citation", "character"))
 }

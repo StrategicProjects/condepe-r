@@ -61,14 +61,17 @@ condepe_geo_reference <- function(id, refresh = FALSE, rotulo = id,
     }
     return(NULL)
   }
-  parquet <- Filter(function(a) identical(a$formato, "parquet"), ref[[1]]$arquivos)
-  if (length(parquet) == 0L) {
-    return(NULL)
+  if (!condepe_ref_has_geometry(ref[[1]])) {
+    cli::cli_abort(
+      c(
+        "{.val {id}} \u00e9 uma tabela de refer\u00eancia sem geometria.",
+        "i" = "Leia com {.code condepe_reference({.val {id}})}."
+      ),
+      class = "condepe_error_no_geometry",
+      call = error_call
+    )
   }
-  local <- condepe_cached_file(
-    parquet[[1]]$caminho, parquet[[1]]$sha256, cat$versao,
-    refresh = refresh, error_call = error_call
-  )
+  local <- condepe_reference_file(ref[[1]], cat$versao, refresh = refresh, error_call = error_call)
   if (is.null(local)) {
     return(NULL)
   }

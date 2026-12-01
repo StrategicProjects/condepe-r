@@ -16,7 +16,8 @@ condepe_geometry(
 \item{level}{\code{"municipio"} (padrão) ou uma das regionalizações de
 \code{\link[=condepe_regions]{condepe_regions()}}: \code{"rd"}, \code{"mesorregiao"}, \code{"microrregiao"},
 \code{"regiao_intermediaria"}, \code{"regiao_imediata"}, \code{"regiao_saude"},
-\code{"macrorregiao_saude"}, \code{"gre"}, \code{"regiao_fiscal"}, \code{"dro"}, \code{"rm"}.}
+\code{"macrorregiao_saude"}, \code{"gre"}, \code{"regiao_fiscal"}, \code{"dro"}, \code{"rm"},
+\code{"up_perh"}.}
 
 \item{source}{\code{"condepe"} ou \code{"ibge"}.}
 
@@ -26,7 +27,8 @@ cerca de 200 KB), \code{"minima"} ou \code{"maxima"}.}
 \item{noronha}{Se \code{FALSE}, deixa de fora Fernando de Noronha (2605459),
 que fica a 545 km da costa e espreme o continente nos mapas do estado.}
 
-\item{refresh}{Se \code{TRUE}, baixa de novo mesmo que haja cópia em cache.}
+\item{refresh}{Se \code{TRUE}, baixa de novo mesmo que haja cópia em cache
+(o manifesto, a malha e, com \code{level}, a tabela de regiões).}
 }
 \value{
 Um objeto \code{sf} com \code{cd_municipio_ibge}, \code{nm_municipio} e a
@@ -43,7 +45,9 @@ Observatório pelo código IBGE. Duas origens:
 \item \code{"condepe"} (padrão): a Malha Municipal de Pernambuco publicada pela
 Condepe/Fidem em \url{https://cf.pe.gov.br/dados}, na edição corrente do
 manifesto (a versão fica em \code{attr(x, "version")}). O arquivo é
-conferido pelo SHA-256 do manifesto e fica em cache por edição.
+conferido pelo SHA-256 do manifesto e fica em cache por edição. O
+manifesto também fica em cache (6 horas, como o catálogo): sem rede, vale
+a edição que já estiver em disco.
 \item \code{"ibge"}: a malha da API de malhas do IBGE, na qualidade pedida. Os
 nomes vêm de \code{\link[=condepe_localities]{condepe_localities()}}.
 }
@@ -52,9 +56,20 @@ Com \code{level}, os municípios são dissolvidos na regionalização pedida (ve
 \code{\link[=condepe_regions]{condepe_regions()}}): Regiões de Desenvolvimento, meso e microrregiões,
 regiões imediatas e intermediárias, regiões e macrorregiões de saúde,
 Gerências Regionais de Educação, regiões fiscais, Diretorias Regionais de
-Operações do DER ou regiões metropolitanas. As regiões herdam exatamente as divisas da malha
-municipal escolhida.
+Operações do DER, regiões metropolitanas ou Unidades de Planejamento do
+PERH. As regiões herdam exatamente as divisas da malha municipal escolhida.
 }
+\section{Geometria esférica (s2)}{
+
+A malha da Condepe/Fidem é planar: as divisas vêm de um único levantamento
+e todos os polígonos são válidos nas operações planas. Com o \code{sf} no padrão
+(s2 ligado), alguns polígonos (10 dos 185 na edição \code{2025-v4}) não passam
+em \code{sf::st_is_valid()} e operações como \code{st_intersection()} podem falhar
+neles. Para operar sobre a malha, desligue o s2
+(\code{sf::sf_use_s2(FALSE)}) ou conserte antes com \code{sf::st_make_valid()}. O
+pacote já faz isso ao dissolver as regiões (\code{level}).
+}
+
 \examples{
 \dontshow{if (interactive() && requireNamespace("sf", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 malha <- condepe_geometry(noronha = FALSE)

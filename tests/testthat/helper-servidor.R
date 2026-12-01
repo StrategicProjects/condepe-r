@@ -47,16 +47,26 @@ catalogo_teste <- function(raw, sha = NULL, regioes = NULL, rodovias = NULL) {
   if (!is.null(rodovias)) {
     out$referencias <- c(out$referencias, list(list(
       id = "rodovias", descricao = "Malha rodovi\u00e1ria", linhas = 3L, unidade = "trechos",
+      colunas = list(list(nome = "codigo_sre"), list(nome = "geom")),
       arquivos = list(list(
         caminho = "referencia/rodovias.parquet", formato = "parquet",
         sha256 = paste(unclass(openssl::sha256(rodovias)), collapse = "")
       ))
     )), list(list(
       id = "reservatorios", descricao = "Reservat\u00f3rios", linhas = 3L, unidade = "reservat\u00f3rios",
+      colunas = list(list(nome = "nome"), list(nome = "geom")),
       arquivos = list(list(
         caminho = "referencia/reservatorios.parquet", formato = "parquet",
         sha256 = paste(unclass(openssl::sha256(rodovias)), collapse = "")
       ))
+    )), list(list(
+      # tabela de apoio sem geometria; o mock serve o Parquet de teste no lugar
+      id = "cbo2002", descricao = "Ocupa\u00e7\u00f5es", fonte_original = "MTE", linhas = 4L,
+      unidade = "ocupa\u00e7\u00f5es", colunas = list(list(nome = "cd_ocupacao")),
+      arquivos = list(list(
+        caminho = "referencia/cbo2002.parquet", formato = "parquet",
+        sha256 = paste(unclass(openssl::sha256(raw)), collapse = "")
+      ), list(caminho = "referencia/cbo2002.csv", formato = "csv", sha256 = "x"))
     )))
   }
   out
@@ -125,3 +135,39 @@ servidor <- function(ativos = "canon", sha = NULL, chamadas = new.env(), regioes
 local_cache <- function(env = parent.frame()) {
   withr::local_options(condepe.cache_dir = withr::local_tempdir(.local_envir = env), .local_envir = env)
 }
+
+# Malha: um manifesto e um GeoJSON de dois municípios servidos pelo mock.
+
+geojson_teste <- function() {
+  charToRaw(jsonlite::toJSON(list(
+    type = "FeatureCollection",
+    features = list(
+      list(type = "Feature",
+           properties = list(cod_munici = "2611606", nom_munici = "Recife"),
+           geometry = list(type = "Polygon", coordinates = list(list(
+             c(-35, -8), c(-34.9, -8), c(-34.9, -8.1), c(-35, -8.1), c(-35, -8))))),
+      list(type = "Feature",
+           properties = list(cod_munici = "2605459", nom_munici = "Fernando de Noronha"),
+           geometry = list(type = "Polygon", coordinates = list(list(
+             c(-32.4, -3.8), c(-32.3, -3.8), c(-32.3, -3.9), c(-32.4, -3.9), c(-32.4, -3.8)))))
+    )
+  ), auto_unbox = TRUE, digits = NA))
+}
+
+servidor_malha <- function(sha = NULL) {
+  gj <- geojson_teste()
+  manifesto <- charToRaw(jsonlite::toJSON(list(
+    atual = "2025-v3",
+    versoes = list(list(id = "2025-v3", formatos = list(list(
+      tipo = "geojson", arquivo = "malha-pe-2025-v3.geojson",
+      sha256 = sha %||% paste(unclass(openssl::sha256(gj)), collapse = "")
+    ))))
+  ), auto_unbox = TRUE))
+  dados <- servidor()
+  function(req) {
+    if (grepl("manifest\\.json$", req$url)) return(httr2::response(status_code = 200L, body = manifesto))
+    if (grepl("\\.geojson$", req$url)) return(httr2::response(status_code = 200L, body = gj))
+    dados(req)
+  }
+}
+

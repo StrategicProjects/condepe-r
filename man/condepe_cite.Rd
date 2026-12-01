@@ -4,10 +4,13 @@
 \alias{condepe_cite}
 \title{Como citar os dados}
 \usage{
-condepe_cite(x = NULL)
+condepe_cite(x = NULL, version = NULL)
 }
 \arguments{
 \item{x}{Um data frame do pacote, identificadores de fonte ou nada.}
+
+\item{version}{Versão (ou versões) do catálogo a citar quando \code{x} é um data
+frame. \code{NULL} (padrão) usa \code{attr(x, "version")}.}
 }
 \value{
 Um vetor de texto (classe \code{condepe_citation}, impresso uma citação
@@ -33,6 +36,20 @@ no catálogo;
 \item nada: a citação do acervo inteiro.
 }
 }
+\section{Versão citada}{
+
+Num data frame, a versão é a de \code{attr(x, "version")}, gravada por
+\code{\link[=condepe_data]{condepe_data()}} e \code{\link[=condepe_series]{condepe_series()}}. A função \strong{não} supõe que dados sem
+esse atributo sejam da versão corrente do catálogo: se o atributo se perdeu
+(ao gravar em CSV e ler de novo, por exemplo), a citação sai com "versão
+não registrada", com um aviso, a menos que você informe \code{version}.
+
+O atributo também não acompanha a junção de tabelas: \code{rbind()} e
+\code{dplyr::bind_rows()} ficam só com o da primeira. Ao juntar dados baixados
+em versões diferentes, passe todas em \code{version}
+(\code{version = c("2026-11-21_...", "2026-11-28_...")}).
+}
+
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 condepe_data("sidra_populacao_estimada") |> condepe_cite()

@@ -97,7 +97,9 @@ test_that("indicators and localities", {
 
 test_that("cache can be cleared", {
   local_cache()
-  dir.create(condepe_cache_dir(), recursive = TRUE, showWarnings = FALSE)
+  httr2::local_mocked_responses(servidor())
+  condepe_data("sidra_populacao_estimada")
+  expect_true(file.exists(file.path(condepe_cache_dir(), "catalogo.json")))
   condepe_cache_clear()
   expect_false(dir.exists(condepe_cache_dir()))
 })
@@ -114,8 +116,9 @@ test_that("condepe_cite cita a fonte original, num pipe, por id ou o acervo", {
   # depois de perder os atributos (como num summarise), ainda pelas colunas
   sem_attr <- as.data.frame(df)[df$ano == 2025L, ]
   attributes(sem_attr)$version <- NULL
-  expect_match(condepe_cite(sem_attr), "^IBGE\\. Dados organizados")
-  expect_match(condepe_cite(sem_attr), "2026-11-05_171049")
+  expect_warning(cit_sem <- condepe_cite(sem_attr), class = "condepe_warning_version")
+  expect_match(cit_sem, "^IBGE\\. Dados organizados")
+  expect_match(condepe_cite(sem_attr, version = "2026-11-05_171049"), "2026-11-05_171049")
   # duas fontes juntas: uma citação por fonte
   outro <- df
   outro$id_fonte <- "outra_fonte"

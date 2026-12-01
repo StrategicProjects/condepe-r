@@ -18,6 +18,11 @@ Tirados da fonte de estimativas de população, que cobre os 185
 municípios (Fernando de Noronha incluído); o Estado (\code{"26"}) vem
 primeiro.
 }
+\details{
+São estes os códigos de localidade de Pernambuco. O código \code{"2600000"}, que
+aparece só em \code{bcb_conjuntura}, não está aqui de propósito: é o Brasil como
+indicador nacional de referência (veja \code{\link[=condepe_series]{condepe_series()}}).
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 condepe_localities()

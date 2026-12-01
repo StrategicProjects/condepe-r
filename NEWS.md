@@ -1,3 +1,46 @@
+# condepe 0.1.2
+
+Correções de robustez pedidas nas issues #1 a #6.
+
+* **Cache (#1).** A limpeza automática das versões antigas apagava toda
+  subpasta da pasta de cache, inclusive as que não eram do pacote, quando
+  `condepe.cache_dir` apontava para uma pasta com outros conteúdos. Agora o
+  pacote registra o que cria em `.condepe-cache` e só apaga o que está nesse
+  registro, na limpeza automática e em `condepe_cache_clear()`, que numa
+  pasta sem o registro avisa e não apaga nada. O cache de versões anteriores
+  do pacote é reaproveitado sem novo download.
+* `catalogo.json` truncado no cache deixa de derrubar `condepe_catalog()`: é
+  descartado e baixado de novo. Catálogo, manifesto e arquivos são gravados
+  num temporário de nome único e só então trocados pelo destino.
+* Os caminhos que vêm do catálogo e do manifesto (`versao`, `caminho`,
+  `edicao`, `arquivo`) são conferidos antes de qualquer escrita: `..`,
+  caminho absoluto, barra invertida ou letra de unidade dão
+  `condepe_error_integrity`.
+* **`condepe_series()` (#2)** confere os argumentos antes de baixar: `code`
+  com 6 dígitos, nome ou `NA`, `years` fracionário e `indicator` vazio dão
+  erro, em vez de zero linhas. Filtro válido sem observação passa a dar aviso
+  (classe `condepe_warning_empty`), visível também em scripts.
+  `condepe_layer()` exige um identificador só, não vazio.
+* **`condepe_cite()` (#3)** não supõe mais a versão corrente do catálogo para
+  dados sem `attr(x, "version")`: cita "versão não registrada", com aviso, e
+  ganha o argumento `version`, que aceita mais de uma versão (dados juntados
+  de publicações diferentes). `NA` em `id_fonte` ou `fonte_original` dá erro;
+  `character(0)` devolve vazio sem consultar o catálogo.
+* **Referências (#4).** `condepe_references()` lista as tabelas de referência
+  publicadas, com a indicação de quais têm geometria, e `condepe_reference()`
+  lê qualquer uma como tibble (`"cbo2002"`, `"rais_subsetor_ibge"`,
+  `"rais_tamanho_estabelecimento"`…). `condepe_layer()` recusa, antes do
+  download, uma referência sem geometria.
+* **Malha sem rede (#6).** `condepe_geometry()` guarda o manifesto da malha
+  no cache (6 horas, como o catálogo) e, sem rede, usa a edição que já está em
+  disco; antes devolvia `NULL` mesmo com a malha conferida em cache. A malha
+  do IBGE só entra no cache se a resposta trouxer os 185 municípios.
+* **Documentação (#5).** `up_perh` em `level` de `condepe_geometry()`; o
+  código `"2600000"` de `bcb_conjuntura` (Brasil como referência nacional)
+  explicado em `condepe_series()` e `condepe_localities()`; nota sobre os
+  polígonos da malha e o s2. `condepe_geometry(level, refresh = TRUE)` passa a
+  atualizar também a tabela de regiões.
+
 # condepe 0.1.1
 
 * `condepe_geometry()` passa a ler a edição padronizada da Malha Municipal

@@ -7,7 +7,8 @@
 condepe_layer(id, refresh = FALSE)
 }
 \arguments{
-\item{id}{Identificador da camada no catálogo (ex.: \code{"terras_indigenas"}).}
+\item{id}{Identificador da camada no catálogo (ex.: \code{"terras_indigenas"}),
+um só.}
 
 \item{refresh}{Se \code{TRUE}, baixa a camada de novo mesmo que haja cópia
 conferida em cache.}
@@ -15,15 +16,18 @@ conferida em cache.}
 \value{
 Um \code{sf} com as colunas publicadas e a geometria, com
 \code{attr(x, "version")} igual à versão do catálogo; \code{NULL}, com aviso, se a
-camada não existir no catálogo ou não puder ser obtida.
+camada não existir no catálogo ou não puder ser obtida. Referência que
+existe mas não tem geometria dá erro, antes de qualquer download.
 }
 \description{
 Lê qualquer tabela de referência com geometria publicada nos dados abertos
 (\verb{referencia/<id>.parquet}, GeoParquet listado no catálogo) como objeto
 \code{sf}: além das que têm função própria (\code{\link[=condepe_roads]{condepe_roads()}},
-\code{\link[=condepe_hydrography]{condepe_hydrography()}}), as camadas territoriais — hoje
+\code{\link[=condepe_hydrography]{condepe_hydrography()}}), as camadas territoriais, como
 \code{"terras_indigenas"} (FUNAI) e \code{"up_perh"} (Unidades de Planejamento do
-PERH, APAC). A lista corrente está em \code{\link[=condepe_catalog]{condepe_catalog()}} (\code{referencias}).
+PERH, APAC). A lista corrente, com a indicação de quais têm geometria, está
+em \code{\link[=condepe_references]{condepe_references()}}; as tabelas sem geometria são lidas com
+\code{\link[=condepe_reference]{condepe_reference()}}.
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

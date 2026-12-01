@@ -11,7 +11,9 @@ condepe_ibge_malha_url <- "https://servicodados.ibge.gov.br/api/v3/malhas/estado
 #' * `"condepe"` (padrão): a Malha Municipal de Pernambuco publicada pela
 #'   Condepe/Fidem em <https://cf.pe.gov.br/dados>, na edição corrente do
 #'   manifesto (a versão fica em `attr(x, "version")`). O arquivo é
-#'   conferido pelo SHA-256 do manifesto e fica em cache por edição.
+#'   conferido pelo SHA-256 do manifesto e fica em cache por edição. O
+#'   manifesto também fica em cache (6 horas, como o catálogo): sem rede, vale
+#'   a edição que já estiver em disco.
 #' * `"ibge"`: a malha da API de malhas do IBGE, na qualidade pedida. Os
 #'   nomes vêm de [condepe_localities()].
 #'
@@ -19,19 +21,30 @@ condepe_ibge_malha_url <- "https://servicodados.ibge.gov.br/api/v3/malhas/estado
 #' [condepe_regions()]): Regiões de Desenvolvimento, meso e microrregiões,
 #' regiões imediatas e intermediárias, regiões e macrorregiões de saúde,
 #' Gerências Regionais de Educação, regiões fiscais, Diretorias Regionais de
-#' Operações do DER ou regiões metropolitanas. As regiões herdam exatamente as divisas da malha
-#' municipal escolhida.
+#' Operações do DER, regiões metropolitanas ou Unidades de Planejamento do
+#' PERH. As regiões herdam exatamente as divisas da malha municipal escolhida.
+#'
+#' @section Geometria esférica (s2):
+#' A malha da Condepe/Fidem é planar: as divisas vêm de um único levantamento
+#' e todos os polígonos são válidos nas operações planas. Com o `sf` no padrão
+#' (s2 ligado), alguns polígonos (10 dos 185 na edição `2025-v4`) não passam
+#' em `sf::st_is_valid()` e operações como `st_intersection()` podem falhar
+#' neles. Para operar sobre a malha, desligue o s2
+#' (`sf::sf_use_s2(FALSE)`) ou conserte antes com `sf::st_make_valid()`. O
+#' pacote já faz isso ao dissolver as regiões (`level`).
 #'
 #' @param level `"municipio"` (padrão) ou uma das regionalizações de
 #'   [condepe_regions()]: `"rd"`, `"mesorregiao"`, `"microrregiao"`,
 #'   `"regiao_intermediaria"`, `"regiao_imediata"`, `"regiao_saude"`,
-#'   `"macrorregiao_saude"`, `"gre"`, `"regiao_fiscal"`, `"dro"`, `"rm"`.
+#'   `"macrorregiao_saude"`, `"gre"`, `"regiao_fiscal"`, `"dro"`, `"rm"`,
+#'   `"up_perh"`.
 #' @param source `"condepe"` ou `"ibge"`.
 #' @param quality Só para `source = "ibge"`: `"intermediaria"` (padrão,
 #'   cerca de 200 KB), `"minima"` ou `"maxima"`.
 #' @param noronha Se `FALSE`, deixa de fora Fernando de Noronha (2605459),
 #'   que fica a 545 km da costa e espreme o continente nos mapas do estado.
-#' @param refresh Se `TRUE`, baixa de novo mesmo que haja cópia em cache.
+#' @param refresh Se `TRUE`, baixa de novo mesmo que haja cópia em cache
+#'   (o manifesto, a malha e, com `level`, a tabela de regiões).
 #' @returns Um objeto `sf` com `cd_municipio_ibge`, `nm_municipio` e a
 #'   geometria (WGS 84); com `level`, uma linha por região, com `regiao`,
 #'   `n_municipios` e a geometria. `NULL`, com aviso, se a malha não puder ser obtida.
@@ -67,14 +80,14 @@ condepe_geometry <- function(level = "municipio", source = c("condepe", "ibge"),
   if (level == "municipio") {
     return(malha)
   }
-  condepe_dissolve(malha, level)
+  condepe_dissolve(malha, level, refresh = refresh)
 }
 
 #' Dissolve a malha municipal numa regionalização
 #' @noRd
-condepe_dissolve <- function(malha, level) {
+condepe_dissolve <- function(malha, level, refresh = FALSE) {
   versao <- attr(malha, "version")
-  reg <- condepe_regions(level)
+  reg <- condepe_regions(level, refresh = refresh)
   malha$regiao <- reg$regiao[match(malha$cd_municipio_ibge, reg$cd_municipio_ibge)]
   malha <- malha[!is.na(malha$regiao), ]
   # Divisas compartilhadas somem na união; s2 desligado porque a malha é
@@ -108,11 +121,10 @@ condepe_dissolve <- function(malha, level) {
 #' Malha da Condepe: manifesto -> GeoJSON da edição corrente
 #' @noRd
 condepe_geometry_condepe <- function(refresh = FALSE, error_call = rlang::caller_env()) {
-  raw <- condepe_fetch_url(condepe_malha_url, "manifest.json", error_call = error_call)
-  if (is.null(raw)) {
+  manifesto <- condepe_malha_manifest(refresh = refresh, error_call = error_call)
+  if (is.null(manifesto)) {
     return(NULL)
   }
-  manifesto <- jsonlite::fromJSON(rawToChar(raw), simplifyVector = FALSE)
   # `corrente` é a edição padronizada (cd_municipio_ibge, nm_municipio); o
   # manifesto antigo só tem `atual`, com as colunas de origem (cod_munici).
   edicao <- if (is.null(manifesto$corrente)) manifesto$atual else manifesto$corrente
@@ -126,23 +138,29 @@ condepe_geometry_condepe <- function(refresh = FALSE, error_call = rlang::caller
     cli::cli_abort("O manifesto da malha n\u00e3o traz o GeoJSON da edi\u00e7\u00e3o {.val {edicao}}.", call = NULL)
   }
   arq <- geojson[[1]]
+  # `edicao` e `arquivo` vêm do manifesto (rede) e viram caminho em disco.
+  condepe_safe_rel(edicao, "edition", single = TRUE, error_call = error_call)
+  condepe_safe_rel(arq$arquivo, "file name", single = TRUE, error_call = error_call)
   dest <- file.path(condepe_cache_dir(), "malha", edicao, arq$arquivo)
-  if (isTRUE(refresh) || !file.exists(dest) || condepe_sha256(dest) != arq$sha256) {
-    corpo <- condepe_fetch_url(
-      condepe_malha_url, paste0(edicao, "/", arq$arquivo),
-      error_call = error_call
+  em_cache <- file.exists(dest) && identical(condepe_sha256(dest), arq$sha256)
+  if (isTRUE(refresh) || !em_cache) {
+    # Com a malha conferida em disco, a falta de rede não é falha.
+    corpo <- condepe_quiet_http(
+      condepe_fetch_url(condepe_malha_url, paste0(edicao, "/", arq$arquivo), error_call = error_call),
+      quiet = em_cache
     )
-    if (is.null(corpo)) {
+    if (is.null(corpo) && !em_cache) {
       return(NULL)
     }
-    dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-    writeBin(corpo, dest)
-    if (condepe_sha256(dest) != arq$sha256) {
-      unlink(dest)
-      cli::cli_abort(
-        "A malha {.val {arq$arquivo}} n\u00e3o confere com o SHA-256 do manifesto.",
-        class = "condepe_error_integrity", call = error_call
-      )
+    if (!is.null(corpo)) {
+      if (!identical(paste(unclass(openssl::sha256(corpo)), collapse = ""), arq$sha256)) {
+        cli::cli_abort(
+          "A malha {.val {arq$arquivo}} n\u00e3o confere com o SHA-256 do manifesto.",
+          class = "condepe_error_integrity", call = error_call
+        )
+      }
+      condepe_cache_register("malha")
+      condepe_write_atomic(corpo, dest, error_call = error_call)
     }
   }
   malha <- sf::read_sf(dest, quiet = TRUE)
@@ -159,6 +177,52 @@ condepe_geometry_condepe <- function(refresh = FALSE, error_call = rlang::caller
   out
 }
 
+#' O manifesto da malha, do cache quando recente
+#'
+#' Como o catálogo: vale por `condepe.catalog_max_age` (6 horas) e, sem rede,
+#' a cópia em disco continua valendo, qualquer que seja a idade — a edição
+#' que ela aponta é imutável.
+#' @returns O manifesto (lista), ou `NULL` com aviso.
+#' @noRd
+condepe_malha_manifest <- function(refresh = FALSE, error_call = rlang::caller_env()) {
+  path <- file.path(condepe_cache_dir(), "malha", "manifest.json")
+  campos <- "versoes"
+  if (!isTRUE(refresh) && condepe_file_age(path) < getOption("condepe.catalog_max_age", 6 * 3600)) {
+    m <- condepe_read_json(path, campos)
+    if (!is.null(m)) {
+      return(m)
+    }
+  }
+  guardado <- condepe_read_json(path, campos)
+  raw <- condepe_quiet_http(
+    condepe_fetch_url(condepe_malha_url, "manifest.json", error_call = error_call),
+    quiet = !is.null(guardado)
+  )
+  if (is.null(raw)) {
+    if (!is.null(guardado)) {
+      edicao <- if (is.null(guardado$corrente)) guardado$atual else guardado$corrente
+      condepe_inform(c("i" = "Sem rede: usando a malha em cache (edi\u00e7\u00e3o {edicao})."))
+    }
+    return(guardado)
+  }
+  m <- tryCatch(jsonlite::fromJSON(rawToChar(raw), simplifyVector = FALSE), error = function(cnd) NULL)
+  if (!is.list(m) || is.null(m$versoes)) {
+    cli::cli_abort("Formato inesperado do manifesto da malha (sem {.field versoes}).", call = NULL)
+  }
+  condepe_cache_register("malha")
+  condepe_write_atomic(raw, path, error_call = error_call)
+  m
+}
+
+#' Avalia `expr` calando o aviso de rede quando há cópia local para usar
+#' @noRd
+condepe_quiet_http <- function(expr, quiet = TRUE) {
+  withCallingHandlers(
+    expr,
+    condepe_error_http = function(w) if (isTRUE(quiet)) invokeRestart("muffleWarning")
+  )
+}
+
 #' Malha do IBGE: API de malhas v3, GeoJSON com `codarea`
 #' @noRd
 condepe_geometry_ibge <- function(quality, refresh = FALSE, error_call = rlang::caller_env()) {
@@ -167,12 +231,21 @@ condepe_geometry_ibge <- function(quality, refresh = FALSE, error_call = rlang::
     query <- paste0(
       "?formato=application/vnd.geo%2Bjson&intrarregiao=municipio&qualidade=", quality
     )
-    corpo <- condepe_fetch_url(condepe_ibge_malha_url, query, error_call = error_call)
-    if (is.null(corpo)) {
+    tem <- file.exists(dest)
+    corpo <- condepe_quiet_http(
+      condepe_fetch_url(condepe_ibge_malha_url, query, error_call = error_call),
+      quiet = tem
+    )
+    if (is.null(corpo) && !tem) {
       return(NULL)
     }
-    dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
-    writeBin(corpo, dest)
+    if (!is.null(corpo)) {
+      # A resposta só entra no cache se for o que se pediu: um GeoJSON com os
+      # 185 municípios de Pernambuco (uma página de erro com HTTP 200 não).
+      condepe_check_ibge_mesh(corpo, error_call = error_call)
+      condepe_cache_register("malha")
+      condepe_write_atomic(corpo, dest, error_call = error_call)
+    }
   }
   malha <- sf::read_sf(dest, quiet = TRUE)
   nomes <- condepe_localities()
@@ -186,6 +259,28 @@ condepe_geometry_ibge <- function(quality, refresh = FALSE, error_call = rlang::
   attr(out, "version") <- paste("IBGE, qualidade", quality)
   attr(out, "source") <- "IBGE, API de malhas"
   out
+}
+
+#' A resposta da API de malhas é um GeoJSON com os 185 `codarea` de PE?
+#' @noRd
+condepe_check_ibge_mesh <- function(raw, error_call = rlang::caller_env()) {
+  gj <- tryCatch(jsonlite::fromJSON(rawToChar(raw), simplifyVector = FALSE), error = function(cnd) NULL)
+  cods <- if (is.list(gj) && identical(gj$type, "FeatureCollection")) {
+    vapply(gj$features, function(f) as.character(condepe_or_na(f$properties$codarea)), character(1))
+  } else {
+    character()
+  }
+  if (length(cods) != 185L || anyNA(cods) || anyDuplicated(cods) || !all(grepl("^26[0-9]{5}$", cods))) {
+    cli::cli_abort(
+      c(
+        "A API de malhas do IBGE n\u00e3o devolveu os 185 munic\u00edpios de Pernambuco.",
+        "i" = "Nada foi gravado no cache. Tente de novo mais tarde ou use {.code source = \"condepe\"}."
+      ),
+      class = "condepe_error_integrity",
+      call = error_call
+    )
+  }
+  invisible(TRUE)
 }
 
 #' Junta dados do Observatório à malha municipal

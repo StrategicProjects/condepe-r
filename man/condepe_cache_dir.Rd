@@ -16,8 +16,15 @@ O caminho da pasta de cache (invisível em \code{condepe_cache_clear()}).
 O catálogo e os arquivos Parquet do Observatório ficam em cache em disco,
 uma pasta por versão do catálogo; os arquivos de versões antigas são
 apagados quando uma versão nova é baixada. O local segue
-\code{\link[tools:R_user_dir]{tools::R_user_dir()}}, como exige a política do CRAN.
-\code{condepe_cache_clear()} apaga o cache.
+\code{\link[tools:R_user_dir]{tools::R_user_dir()}}, como exige a política do CRAN, e pode ser trocado
+com \code{options(condepe.cache_dir = )} ou a variável \code{CONDEPE_CACHE_DIR}.
+}
+\details{
+O pacote só apaga o que ele mesmo criou. O que ele grava na pasta fica
+registrado no arquivo \code{.condepe-cache}, e tanto a limpeza automática das
+versões antigas quanto \code{condepe_cache_clear()} se limitam a esse registro:
+outros arquivos e subpastas que estejam na mesma pasta não são tocados.
+Numa pasta sem o registro, \code{condepe_cache_clear()} avisa e não apaga nada.
 }
 \examples{
 condepe_cache_dir()

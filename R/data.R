@@ -80,8 +80,25 @@ condepe_catalog <- function(refresh = FALSE) {
 condepe_source_citation <- function(entrada, version) {
   paste0(
     entrada$fonte_original, ". Dados organizados pela Condepe/Fidem no ",
-    "Observat\u00f3rio de Pernambuco (fonte ", entrada$id_fonte, "), vers\u00e3o ",
-    version, ", https://cf.pe.gov.br/observatorio/fontes/", entrada$id_fonte, "."
+    "Observat\u00f3rio de Pernambuco (fonte ", entrada$id_fonte, "), ",
+    condepe_version_text(version),
+    ", https://cf.pe.gov.br/observatorio/fontes/", entrada$id_fonte, "."
+  )
+}
+
+#' "versão X", "versões X e Y" ou "versão não registrada"
+#' @noRd
+condepe_version_text <- function(version) {
+  version <- unique(as.character(version))
+  if (length(version) == 0L) {
+    return("vers\u00e3o n\u00e3o registrada")
+  }
+  if (length(version) == 1L) {
+    return(paste("vers\u00e3o", version))
+  }
+  paste(
+    "vers\u00f5es", paste(utils::head(version, -1L), collapse = ", "),
+    "e", utils::tail(version, 1L)
   )
 }
 
@@ -195,10 +212,22 @@ condepe_indicators <- function(source, refresh = FALSE) {
 #' @param indicator Um ou mais valores de `indicador_base`, exatamente como
 #'   listados por [condepe_indicators()].
 #' @param code Códigos IBGE: 7 dígitos para municípios, `"26"` para o
-#'   Estado. `NULL` mantém todas as localidades.
-#' @param years Anos a manter; `NULL` mantém todos.
+#'   Estado. `NULL` mantém todas as localidades. Veja "Códigos especiais".
+#' @param years Anos a manter, em números inteiros; `NULL` mantém todos.
 #' @returns Um tibble no formato longo de [condepe_data()], ordenado por
-#'   localidade, ano e mês.
+#'   localidade, ano e mês. Filtro válido que não encontra observação devolve
+#'   zero linhas com um aviso (classe `condepe_warning_empty`); argumento
+#'   malformado (código com 6 dígitos, ano fracionário, indicador vazio) dá
+#'   erro.
+#'
+#' @section Códigos especiais:
+#' Além dos 185 códigos de município (7 dígitos) e de `"26"` (Pernambuco), a
+#' coluna `cd_municipio_ibge` traz, em `bcb_conjuntura`, o código `"2600000"`:
+#' não é um município, é o **Brasil** como indicador nacional de referência
+#' (IPCA, Selic, câmbio, IBC-Br). Quem seleciona as linhas de Pernambuco com
+#' `startsWith(cd_municipio_ibge, "26")` leva essas linhas junto; para o
+#' Estado use `code = "26"` e, para os municípios, os códigos de
+#' [condepe_localities()].
 #' @examplesIf interactive()
 #' # População do Recife (IBGE 2611606) desde 2020
 #' condepe_series(
@@ -209,6 +238,19 @@ condepe_indicators <- function(source, refresh = FALSE) {
 condepe_series <- function(source, indicator, code = NULL, years = NULL,
                            refresh = FALSE) {
   rlang::check_required(indicator)
+  # Os argumentos são conferidos antes de qualquer download: um filtro
+  # malformado não pode passar por "sem dados".
+  if (!is.character(indicator) || length(indicator) == 0L || anyNA(indicator) || !all(nzchar(indicator))) {
+    cli::cli_abort(
+      c(
+        "{.arg indicator} must be one or more non-empty strings.",
+        "i" = "See {.fn condepe_indicators} for the values of {.field indicador_base}."
+      ),
+      call = NULL
+    )
+  }
+  code <- condepe_check_code(code)
+  years <- condepe_check_years(years)
   df <- condepe_data(source, refresh = refresh)
   if (nrow(df) == 0L) {
     return(df)
@@ -224,16 +266,67 @@ condepe_series <- function(source, indicator, code = NULL, years = NULL,
     )
   }
   manter <- df$indicador_base %in% indicator
-  if (!is.null(code)) manter <- manter & df$cd_municipio_ibge %in% as.character(code)
-  if (!is.null(years)) manter <- manter & df$ano %in% as.integer(years)
+  if (!is.null(code)) manter <- manter & df$cd_municipio_ibge %in% code
+  if (!is.null(years)) manter <- manter & df$ano %in% years
   out <- df[manter, , drop = FALSE]
   out <- out[order(out$cd_municipio_ibge, out$ano, out$mes, na.last = FALSE), , drop = FALSE]
   attr(out, "version") <- attr(df, "version")
   attr(out, "citation") <- attr(df, "citation")
   if (nrow(out) == 0L) {
-    condepe_inform(c("i" = "No observations match these filters."))
+    # Aviso, e não mensagem: num script a mensagem fica em silêncio.
+    cli::cli_warn(
+      c(
+        "!" = "No observations in {.val {source}} match these filters.",
+        "i" = "The indicator exists, but not for the requested {.arg code}/{.arg years}."
+      ),
+      class = "condepe_warning_empty"
+    )
   }
   out
+}
+
+#' Confere `code`: 7 dígitos (município, ou `2600000`) ou 2 dígitos (UF)
+#' @returns Vetor de texto, ou `NULL`.
+#' @noRd
+condepe_check_code <- function(code) {
+  if (is.null(code)) {
+    return(NULL)
+  }
+  texto <- if (is.numeric(code)) format(code, scientific = FALSE, trim = TRUE) else as.character(code)
+  ruim <- length(code) == 0L || !(is.numeric(code) || is.character(code)) ||
+    anyNA(code) || !all(grepl("^([0-9]{7}|[0-9]{2})$", texto))
+  if (ruim) {
+    cli::cli_abort(
+      c(
+        "{.arg code} must hold IBGE codes: 7 digits for a municipality, {.val 26} for the State.",
+        "x" = "Got {.val {utils::head(texto, 5)}}.",
+        "i" = "Codes with 6 digits (DATASUS style) and names are not accepted; see {.fn condepe_localities}."
+      ),
+      call = NULL
+    )
+  }
+  texto
+}
+
+#' Confere `years`: inteiros exatos
+#' @returns Vetor inteiro, ou `NULL`.
+#' @noRd
+condepe_check_years <- function(years) {
+  if (is.null(years)) {
+    return(NULL)
+  }
+  ruim <- !is.numeric(years) || length(years) == 0L || anyNA(years) ||
+    any(years != trunc(years))
+  if (ruim) {
+    cli::cli_abort(
+      c(
+        "{.arg years} must be whole numbers (e.g. {.code 2020:2025}).",
+        "x" = "Got {.val {utils::head(years, 5)}}."
+      ),
+      call = NULL
+    )
+  }
+  as.integer(years)
 }
 
 #' Municípios de Pernambuco e o Estado, com código IBGE
@@ -241,6 +334,10 @@ condepe_series <- function(source, indicator, code = NULL, years = NULL,
 #' Tirados da fonte de estimativas de população, que cobre os 185
 #' municípios (Fernando de Noronha incluído); o Estado (`"26"`) vem
 #' primeiro.
+#'
+#' São estes os códigos de localidade de Pernambuco. O código `"2600000"`, que
+#' aparece só em `bcb_conjuntura`, não está aqui de propósito: é o Brasil como
+#' indicador nacional de referência (veja [condepe_series()]).
 #'
 #' @inheritParams condepe_data
 #' @returns Um tibble com `cd_municipio_ibge` e `nm_municipio`.

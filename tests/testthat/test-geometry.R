@@ -1,38 +1,3 @@
-# Malha: um manifesto e um GeoJSON de dois municípios servidos pelo mock.
-
-geojson_teste <- function() {
-  charToRaw(jsonlite::toJSON(list(
-    type = "FeatureCollection",
-    features = list(
-      list(type = "Feature",
-           properties = list(cod_munici = "2611606", nom_munici = "Recife"),
-           geometry = list(type = "Polygon", coordinates = list(list(
-             c(-35, -8), c(-34.9, -8), c(-34.9, -8.1), c(-35, -8.1), c(-35, -8))))),
-      list(type = "Feature",
-           properties = list(cod_munici = "2605459", nom_munici = "Fernando de Noronha"),
-           geometry = list(type = "Polygon", coordinates = list(list(
-             c(-32.4, -3.8), c(-32.3, -3.8), c(-32.3, -3.9), c(-32.4, -3.9), c(-32.4, -3.8)))))
-    )
-  ), auto_unbox = TRUE, digits = NA))
-}
-
-servidor_malha <- function(sha = NULL) {
-  gj <- geojson_teste()
-  manifesto <- charToRaw(jsonlite::toJSON(list(
-    atual = "2025-v3",
-    versoes = list(list(id = "2025-v3", formatos = list(list(
-      tipo = "geojson", arquivo = "malha-pe-2025-v3.geojson",
-      sha256 = sha %||% paste(unclass(openssl::sha256(gj)), collapse = "")
-    ))))
-  ), auto_unbox = TRUE))
-  dados <- servidor()
-  function(req) {
-    if (grepl("manifest\\.json$", req$url)) return(httr2::response(status_code = 200L, body = manifesto))
-    if (grepl("\\.geojson$", req$url)) return(httr2::response(status_code = 200L, body = gj))
-    dados(req)
-  }
-}
-
 test_that("malha da Condepe: manifesto, SHA-256, colunas e Noronha", {
   skip_if_not_installed("sf")
   local_cache()

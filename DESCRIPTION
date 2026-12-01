@@ -1,6 +1,6 @@
 Package: condepe
 Title: Access the Open Data of the Pernambuco Observatory
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: c(
     person("André", "Leite", email = "leite@castlab.org", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-4718-9766")),
@@ -24,7 +24,7 @@ Description: A tidy interface to the open data of the Observatory of
     Statistics and the Ministry of Health, identified in every row) and
     organised by 'Condepe/Fidem', the State Agency for Planning and
     Research, every source in the same long format, returned as tibbles.
-    Also provides the municipal boundaries and eleven official regional
+    Also provides the municipal boundaries and twelve official regional
     classifications of the municipalities, ready for maps, and citations
     that credit the original source. Files are read from the canonical
     endpoint with a 'Hugging Face' mirror as fallback, cached on disk per
