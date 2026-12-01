@@ -15,6 +15,22 @@ mirror as fallback, cached on disk per catalogue version and checked
 against their published 'SHA-256'. Network failures are handled
 gracefully.
 
+## Versão do CRAN e versão do GitHub
+
+A versão do CRAN pode estar atrás da versão em desenvolvimento, que fica
+em <https://github.com/StrategicProjects/condepe-r>. A 0.1.0 do CRAN não
+tem
+[`condepe_roads()`](https://strategicprojects.github.io/condepe-r/reference/condepe_roads.md),
+[`condepe_hydrography()`](https://strategicprojects.github.io/condepe-r/reference/condepe_hydrography.md),
+[`condepe_layer()`](https://strategicprojects.github.io/condepe-r/reference/condepe_layer.md),
+[`condepe_references()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
+nem
+[`condepe_reference()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md),
+nem a regionalização `up_perh`, e não traz as correções do cache da
+0.1.2. Se uma função da documentação não existir na sua instalação,
+confira `packageVersion("condepe")` e instale a do GitHub:
+`pak::pak("StrategicProjects/condepe-r")`.
+
 ## Opções do pacote
 
 - `condepe.quiet`: silencia as mensagens informativas. Padrão `TRUE` em

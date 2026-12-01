@@ -43,6 +43,11 @@ Para as camadas com geometria,
 devolve um objeto `sf`; `condepe_reference()` devolve só os atributos,
 sem a coluna de geometria.
 
+## Note
+
+Desde a 0.1.2. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, `pak::pak("StrategicProjects/condepe-r")`.
+
 ## Examples
 
 ``` r

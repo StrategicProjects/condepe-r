@@ -82,12 +82,13 @@
 <div class="section level2">
 <h2 id="instalação">Instalação<a class="anchor" aria-label="anchor" href="#instala%C3%A7%C3%A3o"></a>
 </h2>
+<p>Por enquanto, prefira a versão do GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"condepe"</span><span class="op">)</span>   <span class="co"># quando estiver no CRAN</span></span>
-<span></span>
-<span><span class="co"># versão em desenvolvimento:</span></span>
-<span><span class="co"># install.packages("pak")</span></span>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"StrategicProjects/condepe-r"</span><span class="op">)</span></span></code></pre></div>
+<blockquote>
+<p><strong>A versão do CRAN está atrás.</strong> <code>install.packages("condepe")</code> instala a 0.1.0, que não tem todas as funções deste site nem as correções mais recentes. Faltam nela <code><a href="reference/condepe_roads.html">condepe_roads()</a></code>, <code><a href="reference/condepe_hydrography.html">condepe_hydrography()</a></code>, <code><a href="reference/condepe_layer.html">condepe_layer()</a></code>, <code><a href="reference/condepe_references.html">condepe_references()</a></code> e <code><a href="reference/condepe_references.html">condepe_reference()</a></code>, além da regionalização <code>up_perh</code>, e ela tem um defeito no cache quando a pasta de cache é trocada para uma pasta com outros conteúdos. Confira a sua versão com <code>packageVersion("condepe")</code>: este site descreve a 0.1.2. Detalhes em <a href="news/index.html">Novidades</a>.</p>
+</blockquote>
 </div>
 <div class="section level2">
 <h2 id="uso">Uso<a class="anchor" aria-label="anchor" href="#uso"></a>

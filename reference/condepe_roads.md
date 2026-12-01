@@ -44,6 +44,11 @@ Diferente de
 não há cópia embutida no pacote (a geometria tem alguns megabytes): sem
 rede a função avisa e devolve `NULL`.
 
+## Note
+
+Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, `pak::pak("StrategicProjects/condepe-r")`.
+
 ## See also
 
 [`condepe_geometry()`](https://strategicprojects.github.io/condepe-r/reference/condepe_geometry.md)

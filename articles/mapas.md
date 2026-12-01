@@ -1,5 +1,14 @@
 # Mapas
 
+> **Qual versão você tem?** Este guia descreve a versão em
+> desenvolvimento (0.1.2). A do CRAN (0.1.0) está atrás: não tem
+> [`condepe_roads()`](https://strategicprojects.github.io/condepe-r/reference/condepe_roads.md),
+> [`condepe_hydrography()`](https://strategicprojects.github.io/condepe-r/reference/condepe_hydrography.md)
+> nem
+> [`condepe_layer()`](https://strategicprojects.github.io/condepe-r/reference/condepe_layer.md),
+> usadas na seção de camadas geográficas. Para acompanhar o guia,
+> instale a do GitHub: `pak::pak("StrategicProjects/condepe-r")`.
+
 Toda observação do Observatório traz o código IBGE do município
 (`cd_municipio_ibge`), e isso basta para juntar os dados a uma malha
 municipal e fazer mapas. O pacote traz a malha

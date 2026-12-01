@@ -37,6 +37,11 @@ Um `sf` com as colunas publicadas e a geometria, com
 camada não existir no catálogo ou não puder ser obtida. Referência que
 existe mas não tem geometria dá erro, antes de qualquer download.
 
+## Note
+
+Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, `pak::pak("StrategicProjects/condepe-r")`.
+
 ## Examples
 
 ``` r

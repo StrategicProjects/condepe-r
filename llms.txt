@@ -13,14 +13,28 @@ todas, devolvendo tibbles.
 
 ## Instalação
 
+Por enquanto, prefira a versão do GitHub:
+
 ``` r
 
-install.packages("condepe")   # quando estiver no CRAN
-
-# versão em desenvolvimento:
 # install.packages("pak")
 pak::pak("StrategicProjects/condepe-r")
 ```
+
+> **A versão do CRAN está atrás.** `install.packages("condepe")` instala
+> a 0.1.0, que não tem todas as funções deste site nem as correções mais
+> recentes. Faltam nela
+> [`condepe_roads()`](https://strategicprojects.github.io/condepe-r/reference/condepe_roads.md),
+> [`condepe_hydrography()`](https://strategicprojects.github.io/condepe-r/reference/condepe_hydrography.md),
+> [`condepe_layer()`](https://strategicprojects.github.io/condepe-r/reference/condepe_layer.md),
+> [`condepe_references()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
+> e
+> [`condepe_reference()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md),
+> além da regionalização `up_perh`, e ela tem um defeito no cache quando
+> a pasta de cache é trocada para uma pasta com outros conteúdos.
+> Confira a sua versão com `packageVersion("condepe")`: este site
+> descreve a 0.1.2. Detalhes em
+> [Novidades](https://strategicprojects.github.io/condepe-r/news/index.md).
 
 ## Uso
 

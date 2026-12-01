@@ -1,5 +1,10 @@
 # Primeiros passos
 
+> **Qual versão você tem?** Este guia descreve a versão em
+> desenvolvimento (0.1.2). A do CRAN (0.1.0) está atrás e não tem todas
+> as funções nem as correções mais recentes. Para acompanhar o guia,
+> instale a do GitHub: `pak::pak("StrategicProjects/condepe-r")`.
+
 O **Observatório de Pernambuco** é a base de dados estatísticos da
 Condepe/Fidem, a Agência Estadual de Planejamento e Pesquisas de
 Pernambuco. Ele reúne séries do IBGE, dos ministérios da Saúde, da
