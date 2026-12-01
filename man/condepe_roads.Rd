@@ -36,6 +36,10 @@ pelo SHA-256 e cache em disco por versão do catálogo. Diferente de
 \code{\link[=condepe_regions]{condepe_regions()}}, não há cópia embutida no pacote (a geometria tem
 alguns megabytes): sem rede a função avisa e devolve \code{NULL}.
 }
+\note{
+Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, \code{pak::pak("StrategicProjects/condepe-r")}.
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 rodovias <- condepe_roads()

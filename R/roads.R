@@ -25,6 +25,8 @@
 #'   catálogo. `NULL`, com aviso, se a malha não puder ser obtida.
 #' @seealso [condepe_geometry()] para a malha municipal e as regiões;
 #'   [condepe_regions()] para a DRO de cada município.
+#' @note Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+#'   GitHub, `pak::pak("StrategicProjects/condepe-r")`.
 #' @examplesIf interactive()
 #' rodovias <- condepe_roads()
 #' plot(rodovias["tipo"], main = "Malha rodoviária de Pernambuco")

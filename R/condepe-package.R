@@ -1,4 +1,15 @@
 #' @keywords internal
+#' @section Versão do CRAN e versão do GitHub:
+#'
+#' A versão do CRAN pode estar atrás da versão em desenvolvimento, que fica em
+#' <https://github.com/StrategicProjects/condepe-r>. A 0.1.0 do CRAN não tem
+#' [condepe_roads()], [condepe_hydrography()], [condepe_layer()],
+#' [condepe_references()] nem [condepe_reference()], nem a regionalização
+#' `up_perh`, e não traz as correções do cache da 0.1.2. Se uma função da
+#' documentação não existir na sua instalação, confira
+#' `packageVersion("condepe")` e instale a do GitHub:
+#' `pak::pak("StrategicProjects/condepe-r")`.
+#'
 #' @section Opções do pacote:
 #'
 #' * `condepe.quiet`: silencia as mensagens informativas. Padrão `TRUE` em

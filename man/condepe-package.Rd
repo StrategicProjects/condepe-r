@@ -10,6 +10,19 @@
 
 A tidy interface to the open data of the Observatory of Pernambuco, Brazil (\url{https://cf.pe.gov.br/observatorio}): municipal series on population, economy, public finance, labour, education, health, security, transport and environment, collected from official public sources (such as the Brazilian Institute of Geography and Statistics and the Ministry of Health, identified in every row) and organised by 'Condepe/Fidem', the State Agency for Planning and Research, every source in the same long format, returned as tibbles. Also provides the municipal boundaries and twelve official regional classifications of the municipalities, ready for maps, and citations that credit the original source. Files are read from the canonical endpoint with a 'Hugging Face' mirror as fallback, cached on disk per catalogue version and checked against their published 'SHA-256'. Network failures are handled gracefully.
 }
+\section{Versão do CRAN e versão do GitHub}{
+
+
+A versão do CRAN pode estar atrás da versão em desenvolvimento, que fica em
+\url{https://github.com/StrategicProjects/condepe-r}. A 0.1.0 do CRAN não tem
+\code{\link[=condepe_roads]{condepe_roads()}}, \code{\link[=condepe_hydrography]{condepe_hydrography()}}, \code{\link[=condepe_layer]{condepe_layer()}},
+\code{\link[=condepe_references]{condepe_references()}} nem \code{\link[=condepe_reference]{condepe_reference()}}, nem a regionalização
+\code{up_perh}, e não traz as correções do cache da 0.1.2. Se uma função da
+documentação não existir na sua instalação, confira
+\code{packageVersion("condepe")} e instale a do GitHub:
+\code{pak::pak("StrategicProjects/condepe-r")}.
+}
+
 \section{Opções do pacote}{
 
 \itemize{

@@ -29,6 +29,10 @@ PERH, APAC). A lista corrente, com a indicação de quais têm geometria, está
 em \code{\link[=condepe_references]{condepe_references()}}; as tabelas sem geometria são lidas com
 \code{\link[=condepe_reference]{condepe_reference()}}.
 }
+\note{
+Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, \code{pak::pak("StrategicProjects/condepe-r")}.
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 tis <- condepe_layer("terras_indigenas")

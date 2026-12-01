@@ -17,6 +17,8 @@
 #'   `attr(x, "version")` igual à versão do catálogo; `NULL`, com aviso, se a
 #'   camada não existir no catálogo ou não puder ser obtida. Referência que
 #'   existe mas não tem geometria dá erro, antes de qualquer download.
+#' @note Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+#'   GitHub, `pak::pak("StrategicProjects/condepe-r")`.
 #' @examplesIf interactive()
 #' tis <- condepe_layer("terras_indigenas")
 #' tis[, c("nome", "etnia", "fase", "area_ha")]
@@ -64,6 +66,8 @@ condepe_check_id <- function(id, arg = "id") {
 #'   `condepe_reference()`: um tibble com as colunas publicadas, com
 #'   `attr(x, "version")` igual à versão do catálogo; `NULL`, com aviso, se a
 #'   referência não puder ser obtida.
+#' @note Desde a 0.1.2. A versão 0.1.0 do CRAN não tem esta função: instale a do
+#'   GitHub, `pak::pak("StrategicProjects/condepe-r")`.
 #' @examplesIf interactive()
 #' condepe_references()
 #' condepe_reference("cbo2002")

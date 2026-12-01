@@ -32,6 +32,8 @@ condepe_hydro_layers <- c(
 #'   `NULL`, com aviso, se a camada não puder ser obtida.
 #' @seealso [condepe_roads()] para a malha rodoviária; [condepe_geometry()]
 #'   para municípios e regiões.
+#' @note Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+#'   GitHub, `pak::pak("StrategicProjects/condepe-r")`.
 #' @examplesIf interactive()
 #' rios <- condepe_hydrography("rios_principais")
 #' plot(sf::st_geometry(rios), col = "steelblue")

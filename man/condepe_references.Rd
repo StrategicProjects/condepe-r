@@ -36,6 +36,10 @@ Ocupações (\code{"cbo2002"}) e os dicionários dos cubos da RAIS.
 Para as camadas com geometria, \code{\link[=condepe_layer]{condepe_layer()}} devolve um objeto \code{sf};
 \code{condepe_reference()} devolve só os atributos, sem a coluna de geometria.
 }
+\note{
+Desde a 0.1.2. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, \code{pak::pak("StrategicProjects/condepe-r")}.
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 condepe_references()

@@ -40,6 +40,10 @@ lá como as fontes: endereço canônico, espelho como reserva, conferência pelo
 SHA-256 e cache em disco por versão do catálogo. Não há cópia embutida: sem
 rede a função avisa e devolve \code{NULL}.
 }
+\note{
+Desde a 0.1.1. A versão 0.1.0 do CRAN não tem esta função: instale a do
+GitHub, \code{pak::pak("StrategicProjects/condepe-r")}.
+}
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 rios <- condepe_hydrography("rios_principais")

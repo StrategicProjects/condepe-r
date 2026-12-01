@@ -12,21 +12,24 @@ devolvendo tibbles.
 
 ## Instalação
 
-```r
-install.packages("condepe")
+Por enquanto, prefira a versão do GitHub:
 
-# versão em desenvolvimento:
+```r
 # install.packages("pak")
 pak::pak("StrategicProjects/condepe-r")
 ```
 
-A versão em desenvolvimento (0.1.2) traz correções que ainda não chegaram ao
-CRAN, onde segue a 0.1.0. A mais importante: na 0.1.0, se a pasta de cache for
-trocada (`options(condepe.cache_dir = )` ou `CONDEPE_CACHE_DIR`) para uma
-pasta que tenha outros conteúdos, a limpeza automática apaga as subpastas
-dela. Com a pasta padrão isso não acontece. Quem troca a pasta de cache deve
-usar a versão em desenvolvimento ou uma pasta só para o pacote. As demais
-mudanças estão em [Novidades](https://strategicprojects.github.io/condepe-r/news/).
+> **A versão do CRAN está atrás.** `install.packages("condepe")` instala a
+> 0.1.0, que não tem todas as funções documentadas aqui nem as correções mais
+> recentes. Faltam nela `condepe_roads()`, `condepe_hydrography()`,
+> `condepe_layer()`, `condepe_references()` e `condepe_reference()`, além da
+> regionalização `up_perh`. Ela também tem um defeito no cache: se a pasta de
+> cache for trocada (`options(condepe.cache_dir = )` ou `CONDEPE_CACHE_DIR`)
+> para uma pasta com outros conteúdos, a limpeza automática apaga as subpastas
+> dela; com a pasta padrão isso não acontece. Confira a sua versão com
+> `packageVersion("condepe")`: este texto descreve a 0.1.2. As mudanças de
+> cada versão estão em
+> [Novidades](https://strategicprojects.github.io/condepe-r/news/).
 
 ## Uso
 

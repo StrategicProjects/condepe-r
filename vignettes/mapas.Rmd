@@ -7,6 +7,12 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+> **Qual versão você tem?** Este guia descreve a versão em desenvolvimento
+> (0.1.2). A do CRAN (0.1.0) está atrás: não tem `condepe_roads()`,
+> `condepe_hydrography()` nem `condepe_layer()`, usadas na seção de camadas
+> geográficas. Para acompanhar o guia, instale a do GitHub:
+> `pak::pak("StrategicProjects/condepe-r")`.
+
 
 
 Toda observação do Observatório traz o código IBGE do município

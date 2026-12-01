@@ -7,6 +7,11 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
+> **Qual versão você tem?** Este guia descreve a versão em desenvolvimento
+> (0.1.2). A do CRAN (0.1.0) está atrás e não tem todas as funções nem as
+> correções mais recentes. Para acompanhar o guia, instale a do GitHub:
+> `pak::pak("StrategicProjects/condepe-r")`.
+
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.8,
