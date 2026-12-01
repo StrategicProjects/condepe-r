@@ -9,7 +9,7 @@ Observatório pelo código IBGE. Duas origens:"><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,8 @@ Observatório pelo código IBGE. Duas origens:</p>
 <dd><p><code>"municipio"</code> (padrão) ou uma das regionalizações de
 <code><a href="condepe_regions.html">condepe_regions()</a></code>: <code>"rd"</code>, <code>"mesorregiao"</code>, <code>"microrregiao"</code>,
 <code>"regiao_intermediaria"</code>, <code>"regiao_imediata"</code>, <code>"regiao_saude"</code>,
-<code>"macrorregiao_saude"</code>, <code>"gre"</code>, <code>"regiao_fiscal"</code>, <code>"dro"</code>, <code>"rm"</code>.</p></dd>
+<code>"macrorregiao_saude"</code>, <code>"gre"</code>, <code>"regiao_fiscal"</code>, <code>"dro"</code>, <code>"rm"</code>,
+<code>"up_perh"</code>.</p></dd>
 
 
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
@@ -90,7 +91,8 @@ que fica a 545 km da costa e espreme o continente nos mapas do estado.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
-<dd><p>Se <code>TRUE</code>, baixa de novo mesmo que haja cópia em cache.</p></dd>
+<dd><p>Se <code>TRUE</code>, baixa de novo mesmo que haja cópia em cache
+(o manifesto, a malha e, com <code>level</code>, a tabela de regiões).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,15 +108,29 @@ Requer o pacote <code>sf</code>.</p>
 <ul><li><p><code>"condepe"</code> (padrão): a Malha Municipal de Pernambuco publicada pela
 Condepe/Fidem em <a href="https://cf.pe.gov.br/dados" class="external-link">https://cf.pe.gov.br/dados</a>, na edição corrente do
 manifesto (a versão fica em <code>attr(x, "version")</code>). O arquivo é
-conferido pelo SHA-256 do manifesto e fica em cache por edição.</p></li>
+conferido pelo SHA-256 do manifesto e fica em cache por edição. O
+manifesto também fica em cache (6 horas, como o catálogo): sem rede, vale
+a edição que já estiver em disco.</p></li>
 <li><p><code>"ibge"</code>: a malha da API de malhas do IBGE, na qualidade pedida. Os
 nomes vêm de <code><a href="condepe_localities.html">condepe_localities()</a></code>.</p></li>
 </ul><p>Com <code>level</code>, os municípios são dissolvidos na regionalização pedida (veja
 <code><a href="condepe_regions.html">condepe_regions()</a></code>): Regiões de Desenvolvimento, meso e microrregiões,
 regiões imediatas e intermediárias, regiões e macrorregiões de saúde,
 Gerências Regionais de Educação, regiões fiscais, Diretorias Regionais de
-Operações do DER ou regiões metropolitanas. As regiões herdam exatamente as divisas da malha
-municipal escolhida.</p>
+Operações do DER, regiões metropolitanas ou Unidades de Planejamento do
+PERH. As regiões herdam exatamente as divisas da malha municipal escolhida.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="geometria-esf-rica-s-">Geometria esférica (s2)<a class="anchor" aria-label="anchor" href="#geometria-esf-rica-s-"></a></h2>
+
+
+<p>A malha da Condepe/Fidem é planar: as divisas vêm de um único levantamento
+e todos os polígonos são válidos nas operações planas. Com o <code>sf</code> no padrão
+(s2 ligado), alguns polígonos (10 dos 185 na edição <code>2025-v4</code>) não passam
+em <code><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">sf::st_is_valid()</a></code> e operações como <code>st_intersection()</code> podem falhar
+neles. Para operar sobre a malha, desligue o s2
+(<code>sf::sf_use_s2(FALSE)</code>) ou conserte antes com <code><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">sf::st_make_valid()</a></code>. O
+pacote já faz isso ao dissolver as regiões (<code>level</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

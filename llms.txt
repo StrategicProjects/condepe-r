@@ -194,6 +194,15 @@ Malha municipal da Condepe/Fidem ou do IBGE e regionalizações do estado.
 - [`condepe_layer()`](https://strategicprojects.github.io/condepe-r/reference/condepe_layer.md)
   : Camadas geográficas publicadas pelo Observatório
 
+## Tabelas de referência
+
+Camadas e tabelas de apoio (ocupações, dicionários da RAIS) publicadas
+com os dados.
+
+- [`condepe_references()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
+  [`condepe_reference()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
+  : Tabelas de referência publicadas pelo Observatório
+
 ## Cache e opções
 
 - [`condepe_cache_dir()`](https://strategicprojects.github.io/condepe-r/reference/condepe_cache_dir.md)

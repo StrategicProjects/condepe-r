@@ -23,7 +23,7 @@ condepe_geometry(
   [`condepe_regions()`](https://strategicprojects.github.io/condepe-r/reference/condepe_regions.md):
   `"rd"`, `"mesorregiao"`, `"microrregiao"`, `"regiao_intermediaria"`,
   `"regiao_imediata"`, `"regiao_saude"`, `"macrorregiao_saude"`,
-  `"gre"`, `"regiao_fiscal"`, `"dro"`, `"rm"`.
+  `"gre"`, `"regiao_fiscal"`, `"dro"`, `"rm"`, `"up_perh"`.
 
 - source:
 
@@ -41,7 +41,8 @@ condepe_geometry(
 
 - refresh:
 
-  Se `TRUE`, baixa de novo mesmo que haja cópia em cache.
+  Se `TRUE`, baixa de novo mesmo que haja cópia em cache (o manifesto, a
+  malha e, com `level`, a tabela de regiões).
 
 ## Value
 
@@ -55,7 +56,9 @@ ser obtida. Requer o pacote `sf`.
 - `"condepe"` (padrão): a Malha Municipal de Pernambuco publicada pela
   Condepe/Fidem em <https://cf.pe.gov.br/dados>, na edição corrente do
   manifesto (a versão fica em `attr(x, "version")`). O arquivo é
-  conferido pelo SHA-256 do manifesto e fica em cache por edição.
+  conferido pelo SHA-256 do manifesto e fica em cache por edição. O
+  manifesto também fica em cache (6 horas, como o catálogo): sem rede,
+  vale a edição que já estiver em disco.
 
 - `"ibge"`: a malha da API de malhas do IBGE, na qualidade pedida. Os
   nomes vêm de
@@ -66,9 +69,22 @@ Com `level`, os municípios são dissolvidos na regionalização pedida
 [`condepe_regions()`](https://strategicprojects.github.io/condepe-r/reference/condepe_regions.md)):
 Regiões de Desenvolvimento, meso e microrregiões, regiões imediatas e
 intermediárias, regiões e macrorregiões de saúde, Gerências Regionais de
-Educação, regiões fiscais, Diretorias Regionais de Operações do DER ou
-regiões metropolitanas. As regiões herdam exatamente as divisas da malha
-municipal escolhida.
+Educação, regiões fiscais, Diretorias Regionais de Operações do DER,
+regiões metropolitanas ou Unidades de Planejamento do PERH. As regiões
+herdam exatamente as divisas da malha municipal escolhida.
+
+## Geometria esférica (s2)
+
+A malha da Condepe/Fidem é planar: as divisas vêm de um único
+levantamento e todos os polígonos são válidos nas operações planas. Com
+o `sf` no padrão (s2 ligado), alguns polígonos (10 dos 185 na edição
+`2025-v4`) não passam em
+[`sf::st_is_valid()`](https://r-spatial.github.io/sf/reference/valid.html)
+e operações como `st_intersection()` podem falhar neles. Para operar
+sobre a malha, desligue o s2 (`sf::sf_use_s2(FALSE)`) ou conserte antes
+com
+[`sf::st_make_valid()`](https://r-spatial.github.io/sf/reference/valid.html).
+O pacote já faz isso ao dissolver as regiões (`level`).
 
 ## See also
 

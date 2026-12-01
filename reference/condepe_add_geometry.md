@@ -43,7 +43,11 @@ condepe_add_geometry(x, level = "municipio", geometry = NULL, all = TRUE, ...)
 
 ## Value
 
-Um objeto `sf`.
+Um objeto `sf`. `attr(x, "version")` e `attr(x, "citation")` continuam
+sendo os dos dados, de modo que
+[`condepe_cite()`](https://strategicprojects.github.io/condepe-r/reference/condepe_cite.md)
+cita a versão certa; a edição da malha fica em
+`attr(x, "geometry_version")`.
 
 ## Details
 

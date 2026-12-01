@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,11 +71,11 @@ listados por <code><a href="condepe_indicators.html">condepe_indicators()</a></c
 
 <dt id="arg-code">code<a class="anchor" aria-label="anchor" href="#arg-code"></a></dt>
 <dd><p>Códigos IBGE: 7 dígitos para municípios, <code>"26"</code> para o
-Estado. <code>NULL</code> mantém todas as localidades.</p></dd>
+Estado. <code>NULL</code> mantém todas as localidades. Veja "Códigos especiais".</p></dd>
 
 
 <dt id="arg-years">years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
-<dd><p>Anos a manter; <code>NULL</code> mantém todos.</p></dd>
+<dd><p>Anos a manter, em números inteiros; <code>NULL</code> mantém todos.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
@@ -86,7 +86,22 @@ em cache.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Um tibble no formato longo de <code><a href="condepe_data.html">condepe_data()</a></code>, ordenado por
-localidade, ano e mês.</p>
+localidade, ano e mês. Filtro válido que não encontra observação devolve
+zero linhas com um aviso (classe <code>condepe_warning_empty</code>); argumento
+malformado (código com 6 dígitos, ano fracionário, indicador vazio) dá
+erro.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="c-digos-especiais">Códigos especiais<a class="anchor" aria-label="anchor" href="#c-digos-especiais"></a></h2>
+
+
+<p>Além dos 185 códigos de município (7 dígitos) e de <code>"26"</code> (Pernambuco), a
+coluna <code>cd_municipio_ibge</code> traz, em <code>bcb_conjuntura</code>, o código <code>"2600000"</code>:
+não é um município, é o <strong>Brasil</strong> como indicador nacional de referência
+(IPCA, Selic, câmbio, IBC-Br). Quem seleciona as linhas de Pernambuco com
+<code>startsWith(cd_municipio_ibge, "26")</code> leva essas linhas junto; para o
+Estado use <code>code = "26"</code> e, para os municípios, os códigos de
+<code><a href="condepe_localities.html">condepe_localities()</a></code>.</p>
     </div>
 
     <div class="section level2">

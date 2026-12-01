@@ -8,7 +8,7 @@ sources (such as the Brazilian Institute of Geography and Statistics and
 the Ministry of Health, identified in every row) and organised by
 'Condepe/Fidem', the State Agency for Planning and Research, every
 source in the same long format, returned as tibbles. Also provides the
-municipal boundaries and eleven official regional classifications of the
+municipal boundaries and twelve official regional classifications of the
 municipalities, ready for maps, and citations that credit the original
 source. Files are read from the canonical endpoint with a 'Hugging Face'
 mirror as fallback, cached on disk per catalogue version and checked

@@ -8,7 +8,7 @@ com a versão do catálogo.
 ## Usage
 
 ``` r
-condepe_cite(x = NULL)
+condepe_cite(x = NULL, version = NULL)
 ```
 
 ## Arguments
@@ -16,6 +16,11 @@ condepe_cite(x = NULL)
 - x:
 
   Um data frame do pacote, identificadores de fonte ou nada.
+
+- version:
+
+  Versão (ou versões) do catálogo a citar quando `x` é um data frame.
+  `NULL` (padrão) usa `attr(x, "version")`.
 
 ## Value
 
@@ -44,6 +49,23 @@ responder.
   procurados no catálogo;
 
 - nada: a citação do acervo inteiro.
+
+## Versão citada
+
+Num data frame, a versão é a de `attr(x, "version")`, gravada por
+[`condepe_data()`](https://strategicprojects.github.io/condepe-r/reference/condepe_data.md)
+e
+[`condepe_series()`](https://strategicprojects.github.io/condepe-r/reference/condepe_series.md).
+A função **não** supõe que dados sem esse atributo sejam da versão
+corrente do catálogo: se o atributo se perdeu (ao gravar em CSV e ler de
+novo, por exemplo), a citação sai com "versão não registrada", com um
+aviso, a menos que você informe `version`.
+
+O atributo também não acompanha a junção de tabelas:
+[`rbind()`](https://rdrr.io/r/base/cbind.html) e `dplyr::bind_rows()`
+ficam só com o da primeira. Ao juntar dados baixados em versões
+diferentes, passe todas em `version`
+(`version = c("2026-11-21_...", "2026-11-28_...")`).
 
 ## Examples
 

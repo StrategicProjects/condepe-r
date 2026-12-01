@@ -20,6 +20,13 @@ condepe_localities(refresh = FALSE)
 
 Um tibble com `cd_municipio_ibge` e `nm_municipio`.
 
+## Details
+
+São estes os códigos de localidade de Pernambuco. O código `"2600000"`,
+que aparece só em `bcb_conjuntura`, não está aqui de propósito: é o
+Brasil como indicador nacional de referência (veja
+[`condepe_series()`](https://strategicprojects.github.io/condepe-r/reference/condepe_series.md)).
+
 ## Examples
 
 ``` r

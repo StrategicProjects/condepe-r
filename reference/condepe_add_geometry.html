@@ -15,7 +15,7 @@ do Estado (&quot;26&quot;) são descartadas, porque não têm polígono municipa
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,9 @@ quando <code>level</code> não é <code>"municipio"</code>).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Um objeto <code>sf</code>.</p>
+    <p>Um objeto <code>sf</code>. <code>attr(x, "version")</code> e <code>attr(x, "citation")</code>
+continuam sendo os dos dados, de modo que <code><a href="condepe_cite.html">condepe_cite()</a></code> cita a versão
+certa; a edição da malha fica em <code>attr(x, "geometry_version")</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

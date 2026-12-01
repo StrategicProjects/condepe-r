@@ -13,7 +13,7 @@ com a versão do catálogo."><meta property="og:image" content="https://strategi
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@ com a versão do catálogo.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">condepe_cite</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">condepe_cite</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, version <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -70,6 +70,11 @@ com a versão do catálogo.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>Um data frame do pacote, identificadores de fonte ou nada.</p></dd>
+
+
+<dt id="arg-version">version<a class="anchor" aria-label="anchor" href="#arg-version"></a></dt>
+<dd><p>Versão (ou versões) do catálogo a citar quando <code>x</code> é um data
+frame. <code>NULL</code> (padrão) usa <code>attr(x, "version")</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -89,6 +94,20 @@ colunas <code>id_fonte</code> e <code>fonte_original</code>, uma por fonte prese
 no catálogo;</p></li>
 <li><p>nada: a citação do acervo inteiro.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="vers-o-citada">Versão citada<a class="anchor" aria-label="anchor" href="#vers-o-citada"></a></h2>
+
+
+<p>Num data frame, a versão é a de <code>attr(x, "version")</code>, gravada por
+<code><a href="condepe_data.html">condepe_data()</a></code> e <code><a href="condepe_series.html">condepe_series()</a></code>. A função <strong>não</strong> supõe que dados sem
+esse atributo sejam da versão corrente do catálogo: se o atributo se perdeu
+(ao gravar em CSV e ler de novo, por exemplo), a citação sai com "versão
+não registrada", com um aviso, a menos que você informe <code>version</code>.</p>
+<p>O atributo também não acompanha a junção de tabelas: <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code> e
+<code>dplyr::bind_rows()</code> ficam só com o da primeira. Ao juntar dados baixados
+em versões diferentes, passe todas em <code>version</code>
+(<code>version = c("2026-11-21_...", "2026-11-28_...")</code>).</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

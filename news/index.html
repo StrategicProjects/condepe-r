@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,40 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.2" id="condepe-012">condepe 0.1.2<a class="anchor" aria-label="anchor" href="#condepe-012"></a></h2>
+<p>Correções de robustez pedidas nas issues <a href="https://github.com/StrategicProjects/condepe-r/issues/1" class="external-link">#1</a> a <a href="https://github.com/StrategicProjects/condepe-r/issues/6" class="external-link">#6</a>.</p>
+<ul><li>
+<strong>Cache (<a href="https://github.com/StrategicProjects/condepe-r/issues/1" class="external-link">#1</a>).</strong> A limpeza automática das versões antigas apagava toda subpasta da pasta de cache, inclusive as que não eram do pacote, quando <code>condepe.cache_dir</code> apontava para uma pasta com outros conteúdos. Agora o pacote registra o que cria em <code>.condepe-cache</code> e só apaga o que está nesse registro, na limpeza automática e em <code><a href="../reference/condepe_cache_dir.html">condepe_cache_clear()</a></code>, que numa pasta sem o registro avisa e não apaga nada. O cache de versões anteriores do pacote é reaproveitado sem novo download.</li>
+<li>
+<code>catalogo.json</code> truncado no cache deixa de derrubar <code><a href="../reference/condepe_catalog.html">condepe_catalog()</a></code>: é descartado e baixado de novo. Catálogo, manifesto e arquivos são gravados num temporário de nome único e só então trocados pelo destino.</li>
+<li>Os caminhos que vêm do catálogo e do manifesto (<code>versao</code>, <code>caminho</code>, <code>edicao</code>, <code>arquivo</code>) são conferidos antes de qualquer escrita: <code>..</code>, caminho absoluto, barra invertida ou letra de unidade dão <code>condepe_error_integrity</code>.</li>
+<li>
+<strong><code><a href="../reference/condepe_series.html">condepe_series()</a></code> (<a href="https://github.com/StrategicProjects/condepe-r/issues/2" class="external-link">#2</a>)</strong> confere os argumentos antes de baixar: <code>code</code> com 6 dígitos, nome ou <code>NA</code>, <code>years</code> fracionário e <code>indicator</code> vazio dão erro, em vez de zero linhas. Filtro válido sem observação passa a dar aviso (classe <code>condepe_warning_empty</code>), visível também em scripts. <code><a href="../reference/condepe_layer.html">condepe_layer()</a></code> exige um identificador só, não vazio.</li>
+<li>
+<strong><code><a href="../reference/condepe_cite.html">condepe_cite()</a></code> (<a href="https://github.com/StrategicProjects/condepe-r/issues/3" class="external-link">#3</a>)</strong> não supõe mais a versão corrente do catálogo para dados sem <code>attr(x, "version")</code>: cita “versão não registrada”, com aviso, e ganha o argumento <code>version</code>, que aceita mais de uma versão (dados juntados de publicações diferentes). <code>NA</code> em <code>id_fonte</code> ou <code>fonte_original</code> dá erro; <code>character(0)</code> devolve vazio sem consultar o catálogo.</li>
+<li>
+<strong>Referências (<a href="https://github.com/StrategicProjects/condepe-r/issues/4" class="external-link">#4</a>).</strong> <code><a href="../reference/condepe_references.html">condepe_references()</a></code> lista as tabelas de referência publicadas, com a indicação de quais têm geometria, e <code><a href="../reference/condepe_references.html">condepe_reference()</a></code> lê qualquer uma como tibble (<code>"cbo2002"</code>, <code>"rais_subsetor_ibge"</code>, <code>"rais_tamanho_estabelecimento"</code>…). <code><a href="../reference/condepe_layer.html">condepe_layer()</a></code> recusa, antes do download, uma referência sem geometria.</li>
+<li>
+<strong>Malha sem rede (<a href="https://github.com/StrategicProjects/condepe-r/issues/6" class="external-link">#6</a>).</strong> <code><a href="../reference/condepe_geometry.html">condepe_geometry()</a></code> guarda o manifesto da malha no cache (6 horas, como o catálogo) e, sem rede, usa a edição que já está em disco; antes devolvia <code>NULL</code> mesmo com a malha conferida em cache. A malha do IBGE só entra no cache se a resposta trouxer os 185 municípios.</li>
+<li>
+<strong>Documentação (<a href="https://github.com/StrategicProjects/condepe-r/issues/5" class="external-link">#5</a>).</strong> <code>up_perh</code> em <code>level</code> de <code><a href="../reference/condepe_geometry.html">condepe_geometry()</a></code>; o código <code>"2600000"</code> de <code>bcb_conjuntura</code> (Brasil como referência nacional) explicado em <code><a href="../reference/condepe_series.html">condepe_series()</a></code> e <code><a href="../reference/condepe_localities.html">condepe_localities()</a></code>; nota sobre os polígonos da malha e o s2. <code>condepe_geometry(level, refresh = TRUE)</code> passa a atualizar também a tabela de regiões.</li>
+</ul><p>Depois de uma revisão de código da própria 0.1.2, antes de qualquer release:</p>
+<ul><li>O registro do cache ficou mais estrito. Uma pasta que já existia com nome de versão ou <code>malha</code> não passa a ser do pacote (ele a usa, mas nunca a apaga); na pasta padrão só são adotados o catálogo, a malha e as pastas com nome de versão. Os itens são apagados pelo nome literal (<code><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink()</a></code> expande curingas, e um <code>*</code> no registro apagava a pasta inteira), e nomes com <code>*</code>, <code>?</code> ou <code>[</code> são recusados. O que não pôde ser apagado continua registrado e é avisado.</li>
+<li>A limpeza automática só apaga versões <strong>anteriores</strong> à corrente: uma sessão ainda no catálogo antigo não apaga a versão nova que outra acabou de baixar.</li>
+<li>Um link dentro do cache apontando para fora é recusado (<code>condepe_error_integrity</code>). A escrita não tem mais o recurso de copiar por cima do destino, que deixava o arquivo pela metade para quem o lesse.</li>
+<li>Catálogo e manifesto com estrutura inválida (<code>fontes</code> que não são objetos, manifesto sem a edição em GeoJSON) são recusados e não substituem a cópia válida do cache.</li>
+<li>Um arquivo que saiu de <code>atual/</code> numa publicação posterior é lido da árvore imutável da versão, em vez de dar “sem rede”.</li>
+<li>O manifesto novo da malha só substitui o do cache depois de a malha da edição nova estar baixada e conferida; se ela não baixa, vale a anterior.</li>
+<li>
+<code><a href="../reference/condepe_add_geometry.html">condepe_add_geometry()</a></code> preserva <code>version</code> e <code>citation</code> dos dados (a edição da malha vai em <code>geometry_version</code>): antes, <code><a href="../reference/condepe_cite.html">condepe_cite()</a></code> do resultado citava a edição da malha como versão dos dados.</li>
+<li>
+<code>code = 2611606.1</code> deixa de ser lido como 2611606, e <code>years = Inf</code> dá erro.</li>
+<li>A malha do IBGE é conferida contra os 185 códigos da tabela embutida e precisa ter geometria; um arquivo truncado no cache é baixado de novo.</li>
+<li>Referência sem a lista de colunas no catálogo volta a ser lida por <code><a href="../reference/condepe_layer.html">condepe_layer()</a></code> (o arquivo decide se há geometria); referência sem Parquet avisa em vez de devolver <code>NULL</code> em silêncio.</li>
+<li>
+<code>refresh</code>, <code>offline</code>, <code>noronha</code> e <code>all</code> precisam ser <code>TRUE</code> ou <code>FALSE</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="condepe-011">condepe 0.1.1<a class="anchor" aria-label="anchor" href="#condepe-011"></a></h2>
 <ul><li><p><code><a href="../reference/condepe_geometry.html">condepe_geometry()</a></code> passa a ler a edição padronizada da Malha Municipal (<code>2025-v4</code>, campo <code>corrente</code> do manifesto), com as colunas já nos nomes do Observatório. O resultado é o mesmo de antes: 185 feições, as mesmas colunas e a mesma geometria. Manifesto sem <code>corrente</code> segue funcionando.</p></li>
 <li><p><code><a href="../reference/condepe_regions.html">condepe_regions()</a></code>: seis colunas novas com os códigos oficiais das regiões (<code>cd_mesorregiao</code>, <code>cd_microrregiao</code>, <code>cd_regiao_intermediaria</code>, <code>cd_regiao_imediata</code>, do IBGE; <code>cd_regiao_saude</code> e <code>cd_macrorregiao_saude</code>, do DATASUS), no fim da tabela.</p></li>
@@ -59,7 +93,7 @@
 <li><p>Vignette de mapas com a seção “Camadas geográficas” (rodovias, hidrografia e terras indígenas sobre a malha).</p></li>
 </ul></div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.0" id="condepe-010">condepe 0.1.0<a class="anchor" aria-label="anchor" href="#condepe-010"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="condepe-010">condepe 0.1.0<a class="anchor" aria-label="anchor" href="#condepe-010"></a></h2><p class="text-muted">CRAN release: 2026-11-26</p>
 <ul><li>Primeira submissão ao CRAN: <code><a href="../reference/condepe_catalog.html">condepe_catalog()</a></code>, <code><a href="../reference/condepe_indicators.html">condepe_indicators()</a></code>, <code><a href="../reference/condepe_data.html">condepe_data()</a></code>, <code><a href="../reference/condepe_series.html">condepe_series()</a></code> e <code><a href="../reference/condepe_localities.html">condepe_localities()</a></code>, que leem os dados abertos do Observatório (endereço canônico, espelho no Hugging Face como reserva) com cache em disco por versão do catálogo e conferência por SHA-256.</li>
 <li>Mapas: <code><a href="../reference/condepe_geometry.html">condepe_geometry()</a></code> (Malha Municipal de Pernambuco da Condepe/Fidem, conferida pelo SHA-256 do manifesto, ou a malha do IBGE), dissolvida em regiões com <code>level</code>; <code><a href="../reference/condepe_regions.html">condepe_regions()</a></code> com onze regionalizações (Regiões de Desenvolvimento, meso e microrregiões, regiões imediatas e intermediárias, regiões e macrorregiões de saúde, GRE, regiões fiscais, DRO do DER, regiões metropolitanas), lida da tabela publicada pelo Observatório (<code>referencia/regioes.parquet</code>, com cache e SHA-256) ou da cópia embutida, sem rede ou com <code>offline = TRUE</code>; <code><a href="../reference/condepe_add_geometry.html">condepe_add_geometry()</a></code> junta os dados à malha. Quatro guias: primeiros passos, exemplos, mapas e a relação das fontes.</li>
 <li>
