@@ -20,6 +20,14 @@ install.packages("condepe")
 pak::pak("StrategicProjects/condepe-r")
 ```
 
+A versão em desenvolvimento (0.1.2) traz correções que ainda não chegaram ao
+CRAN, onde segue a 0.1.0. A mais importante: na 0.1.0, se a pasta de cache for
+trocada (`options(condepe.cache_dir = )` ou `CONDEPE_CACHE_DIR`) para uma
+pasta que tenha outros conteúdos, a limpeza automática apaga as subpastas
+dela. Com a pasta padrão isso não acontece. Quem troca a pasta de cache deve
+usar a versão em desenvolvimento ou uma pasta só para o pacote. As demais
+mudanças estão em [Novidades](https://strategicprojects.github.io/condepe-r/news/).
+
 ## Uso
 
 ```r
