@@ -68,6 +68,7 @@ reference:
   desc: Camadas e tabelas de apoio (ocupações, dicionários da RAIS) publicadas com os dados.
   contents:
   - condepe_references
+  - condepe_health_facilities
 - title: Cache e opções
   contents:
   - condepe_cache_dir

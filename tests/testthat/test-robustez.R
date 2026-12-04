@@ -221,3 +221,51 @@ test_that("refresh chega à tabela de regiões na dissolução", {
   condepe_geometry("rd", refresh = TRUE)
   expect_true(any(grepl("catalogo\\.json$", vistos)))
 })
+
+test_that("condepe_health_facilities filtra por município, hospital e situação", {
+  local_cache()
+  df <- data.frame(
+    cnes = c("0000001", "0000002", "0000003", "0000004"),
+    cd_municipio_ibge = c("2611606", "2611606", "2604106", "2604106"),
+    hospital = c(TRUE, FALSE, TRUE, TRUE),
+    ativo = c(TRUE, TRUE, TRUE, FALSE)
+  )
+  f <- withr::local_tempfile(fileext = ".parquet")
+  nanoparquet::write_parquet(df, f)
+  raw <- readBin(f, "raw", file.size(f))
+  catalogo <- function(com) {
+    cat <- catalogo_teste(parquet_teste())
+    if (com) {
+      cat$referencias <- list(list(
+        id = "estabelecimentos_saude", colunas = list(list(nome = "cnes")),
+        arquivos = list(list(
+          caminho = "referencia/estabelecimentos_saude.parquet", formato = "parquet",
+          sha256 = paste(unclass(openssl::sha256(raw)), collapse = "")
+        ))
+      ))
+    }
+    charToRaw(jsonlite::toJSON(cat, auto_unbox = TRUE))
+  }
+  mock <- function(com) {
+    function(req) {
+      corpo <- if (grepl("catalogo\\.json$", req$url)) catalogo(com) else raw
+      httr2::response(status_code = 200L, body = corpo)
+    }
+  }
+  httr2::local_mocked_responses(mock(TRUE))
+  todos <- condepe_health_facilities()
+  expect_s3_class(todos, "tbl_df")
+  expect_equal(todos$cnes, c("0000001", "0000002", "0000003"))
+  expect_equal(attr(todos, "version"), "2026-11-05_171049")
+  expect_equal(nrow(condepe_health_facilities(active = FALSE)), 4L)
+  expect_equal(condepe_health_facilities(hospitals = TRUE)$cnes, c("0000001", "0000003"))
+  expect_equal(condepe_health_facilities(code = "2604106")$cnes, "0000003")
+  expect_warning(vazio <- condepe_health_facilities(code = "2600054"), class = "condepe_warning_empty")
+  expect_equal(nrow(vazio), 0L)
+  expect_error(condepe_health_facilities(hospitals = "sim"), "hospitals")
+  expect_error(condepe_health_facilities(code = "261160"), "code")
+
+  local_cache()
+  httr2::local_mocked_responses(mock(FALSE))
+  expect_error(condepe_health_facilities(), class = "condepe_error_no_reference")
+})

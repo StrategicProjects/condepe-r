@@ -27,7 +27,7 @@ pak::pak("StrategicProjects/condepe-r")
 > cache for trocada (`options(condepe.cache_dir = )` ou `CONDEPE_CACHE_DIR`)
 > para uma pasta com outros conteúdos, a limpeza automática apaga as subpastas
 > dela; com a pasta padrão isso não acontece. Confira a sua versão com
-> `packageVersion("condepe")`: este texto descreve a 0.1.2. As mudanças de
+> `packageVersion("condepe")`: este texto descreve a 0.1.3. As mudanças de
 > cada versão estão em
 > [Novidades](https://strategicprojects.github.io/condepe-r/news/).
 
