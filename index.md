@@ -33,7 +33,7 @@ pak::pak("StrategicProjects/condepe-r")
 > além da regionalização `up_perh`, e ela tem um defeito no cache quando
 > a pasta de cache é trocada para uma pasta com outros conteúdos.
 > Confira a sua versão com `packageVersion("condepe")`: este site
-> descreve a 0.1.2. Detalhes em
+> descreve a 0.1.3. Detalhes em
 > [Novidades](https://strategicprojects.github.io/condepe-r/news/index.md).
 
 ## Uso

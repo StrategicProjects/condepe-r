@@ -50,6 +50,8 @@ com os dados.
 - [`condepe_references()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
   [`condepe_reference()`](https://strategicprojects.github.io/condepe-r/reference/condepe_references.md)
   : Tabelas de referência publicadas pelo Observatório
+- [`condepe_health_facilities()`](https://strategicprojects.github.io/condepe-r/reference/condepe_health_facilities.md)
+  : Estabelecimentos de saúde de Pernambuco (cadastro do CNES)
 
 ## Cache e opções
 

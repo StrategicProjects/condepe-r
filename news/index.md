@@ -1,5 +1,28 @@
 # Changelog
 
+## condepe 0.1.3
+
+- **[`condepe_health_facilities()`](https://strategicprojects.github.io/condepe-r/reference/condepe_health_facilities.md)**:
+  os estabelecimentos de saúde de Pernambuco, um por linha, na
+  competência mais recente do Cadastro Nacional de Estabelecimentos de
+  Saúde (CNES): endereço, tipo, natureza jurídica, atendimento pelo SUS,
+  leitos, equipamentos, serviços, equipes, vínculos e coordenada. Filtra
+  por município (`code`), só hospitais (`hospitals = TRUE`) e inclui os
+  desativados com `active = FALSE`. Não exige o `sf`.
+- **Nomes de série que mudaram nos dados** (a partir da versão
+  `2026-12-04_001343`):
+  - `datasus_leitos` deixou de publicar cinco séries que repetiam outras
+    com o mesmo número: “Leitos hospitalares - Cirúrgicos”, “-
+    Clínicos”, “- Obstétricos”, “- Pediátricos” e “Leitos complementares
+    (UTI, UCI, UCO e intermediários)”. Use “Leitos existentes -
+    Cirúrgico”, “- Clínico”, “- Obstétrico”, “- Pediátrico” e “-
+    Complementar”.
+  - `datasus_internacoes`: as séries mensais, pelo município do
+    estabelecimento, ganharam “(local de internação)” no nome, e as
+    anuais, pelo município do paciente, ganharam “(residência)”. Por
+    exemplo, “Internações hospitalares do SUS - Total” passou a
+    “Internações hospitalares do SUS (residência) - Total”.
+
 ## condepe 0.1.2
 
 Correções de robustez pedidas nas issues

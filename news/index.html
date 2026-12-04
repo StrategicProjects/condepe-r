@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">condepe</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,18 @@
       <small>Source: <a href="https://github.com/StrategicProjects/condepe-r/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.3" id="condepe-013">condepe 0.1.3<a class="anchor" aria-label="anchor" href="#condepe-013"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/condepe_health_facilities.html">condepe_health_facilities()</a></code></strong>: os estabelecimentos de saúde de Pernambuco, um por linha, na competência mais recente do Cadastro Nacional de Estabelecimentos de Saúde (CNES): endereço, tipo, natureza jurídica, atendimento pelo SUS, leitos, equipamentos, serviços, equipes, vínculos e coordenada. Filtra por município (<code>code</code>), só hospitais (<code>hospitals = TRUE</code>) e inclui os desativados com <code>active = FALSE</code>. Não exige o <code>sf</code>.</li>
+<li>
+<strong>Nomes de série que mudaram nos dados</strong> (a partir da versão <code>2026-12-04_001343</code>):
+<ul><li>
+<code>datasus_leitos</code> deixou de publicar cinco séries que repetiam outras com o mesmo número: “Leitos hospitalares - Cirúrgicos”, “- Clínicos”, “- Obstétricos”, “- Pediátricos” e “Leitos complementares (UTI, UCI, UCO e intermediários)”. Use “Leitos existentes - Cirúrgico”, “- Clínico”, “- Obstétrico”, “- Pediátrico” e “- Complementar”.</li>
+<li>
+<code>datasus_internacoes</code>: as séries mensais, pelo município do estabelecimento, ganharam “(local de internação)” no nome, e as anuais, pelo município do paciente, ganharam “(residência)”. Por exemplo, “Internações hospitalares do SUS - Total” passou a “Internações hospitalares do SUS (residência) - Total”.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.2" id="condepe-012">condepe 0.1.2<a class="anchor" aria-label="anchor" href="#condepe-012"></a></h2>
 <p>Correções de robustez pedidas nas issues <a href="https://github.com/StrategicProjects/condepe-r/issues/1" class="external-link">#1</a> a <a href="https://github.com/StrategicProjects/condepe-r/issues/6" class="external-link">#6</a>.</p>
