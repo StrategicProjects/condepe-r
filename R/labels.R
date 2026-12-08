@@ -53,7 +53,7 @@ condepe_add_labels <- function(data, source = NULL, refresh = FALSE) {
   ref <- condepe_reference("indicadores", refresh = refresh)
   if (is.null(ref)) {
     cli::cli_warn(
-      "A referência {.val indicadores} não pôde ser obtida; devolvendo {.arg data} sem os nomes.",
+      "The {.val indicadores} reference could not be read; returning {.arg data} without the labels.",
       class = "condepe_warning_format"
     )
     return(data)
