@@ -3,6 +3,7 @@
 S3method(format,condepe_citation)
 S3method(print,condepe_citation)
 export(condepe_add_geometry)
+export(condepe_add_labels)
 export(condepe_cache_clear)
 export(condepe_cache_dir)
 export(condepe_catalog)

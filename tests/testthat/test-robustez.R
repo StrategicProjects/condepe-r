@@ -269,3 +269,55 @@ test_that("condepe_health_facilities filtra por município, hospital e situaçã
   httr2::local_mocked_responses(mock(FALSE))
   expect_error(condepe_health_facilities(), class = "condepe_error_no_reference")
 })
+
+test_that("condepe_add_labels liga o nome de exibição por fonte e indicador", {
+  local_cache()
+  dados <- parquet_teste()
+  ref <- data.frame(
+    id_fonte = c("sidra_populacao_estimada", "outra_fonte"),
+    indicador_base = c("Pop", "Pop"),
+    nome = c("Popula\u00e7\u00e3o residente estimada", "Outro nome"),
+    codigo = c("93", NA),
+    medida = c("Popula\u00e7\u00e3o", NA),
+    assunto = c("Estimativas", NA),
+    grupo = NA_character_,
+    chave_serie = c("pop", NA)
+  )
+  f <- withr::local_tempfile(fileext = ".parquet")
+  nanoparquet::write_parquet(ref, f)
+  raw <- readBin(f, "raw", file.size(f))
+  cat <- catalogo_teste(dados)
+  cat$referencias <- list(list(
+    id = "indicadores", colunas = list(list(nome = "indicador_base")),
+    arquivos = list(list(
+      caminho = "referencia/indicadores.parquet", formato = "parquet",
+      sha256 = paste(unclass(openssl::sha256(raw)), collapse = "")
+    ))
+  ))
+  corpo_catalogo <- charToRaw(jsonlite::toJSON(cat, auto_unbox = TRUE))
+  httr2::local_mocked_responses(function(req) {
+    corpo <- if (grepl("catalogo\\.json$", req$url)) {
+      corpo_catalogo
+    } else if (grepl("indicadores\\.parquet$", req$url)) {
+      raw
+    } else {
+      dados
+    }
+    httr2::response(status_code = 200L, body = corpo)
+  })
+  df <- condepe_data("sidra_populacao_estimada")
+  out <- condepe_add_labels(df)
+  expect_equal(nrow(out), nrow(df))
+  expect_equal(unique(out$nome), "Popula\u00e7\u00e3o residente estimada")
+  expect_equal(unique(out$assunto_indicador), "Estimativas")
+  expect_equal(unique(out$assunto), "Demografia") # a coluna da fonte não é trocada
+  expect_equal(attr(out, "version"), "2026-11-05_171049")
+  ind <- condepe_indicators("sidra_populacao_estimada")
+  expect_equal(condepe_add_labels(ind, source = "sidra_populacao_estimada")$codigo, "93")
+  fora <- ind
+  fora$indicador_base <- "N\u00e3o existe"
+  expect_equal(condepe_add_labels(fora, source = "x")$nome, "N\u00e3o existe")
+  expect_error(condepe_add_labels(ind), "source")
+  expect_error(condepe_add_labels(out), "already")
+  expect_error(condepe_add_labels(data.frame(x = 1)), "indicador_base")
+})

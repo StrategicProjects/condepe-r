@@ -69,6 +69,7 @@ reference:
   contents:
   - condepe_references
   - condepe_health_facilities
+  - condepe_add_labels
 - title: Cache e opções
   contents:
   - condepe_cache_dir
